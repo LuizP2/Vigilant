@@ -15,7 +15,7 @@ android {
         versionCode = 3
         versionName = "1.2.0"
         // Releases are fetched from this GitHub repo; override with -Pvigilant.updateRepo=owner/repo
-        val updateRepo = (project.findProperty("vigilant.updateRepo") as String?) ?: "LuizP2/vigilant"
+        val updateRepo = (project.findProperty("vigilant.updateRepo") as String?) ?: "LuizP2/Vigilant"
         buildConfigField("String", "UPDATE_REPO", "\"$updateRepo\"")
     }
     buildFeatures.buildConfig = true

@@ -75,7 +75,7 @@ Requisitos: JDK 17+ e Android SDK 35.
 
 ## Publicar uma versão (atualização pelo app)
 
-O botão "Procurar atualização" lê `https://api.github.com/repos/<repo>/releases/latest` (padrão `LuizP2/vigilant`; mude com `-Pvigilant.updateRepo=dono/repo`). O repositório precisa ser **público**, pois o app não carrega token.
+O botão "Procurar atualização" lê `https://api.github.com/repos/<repo>/releases/latest` (padrão `LuizP2/Vigilant`; mude com `-Pvigilant.updateRepo=dono/repo`). O repositório precisa ser **público**, pois o app não carrega token.
 
 Configuração única, em *Settings › Secrets and variables › Actions*:
 

@@ -18,3 +18,9 @@ build/
 keystore.properties
 *.jks
 *.keystore
+*.base64.txt
+vigilant-signing.txt
+.env
+.env.*
+*.p12
+*.pem
