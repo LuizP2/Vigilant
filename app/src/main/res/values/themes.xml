@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="vigilant_background">#0A0F0C</color>
+    <color name="vigilant_accent">#3DDC84</color>
+
+    <style name="Theme.Vigilant" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/vigilant_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="Theme.Vigilant.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/vigilant_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Vigilant</item>
+    </style>
+</resources>

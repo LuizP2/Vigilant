@@ -1,0 +1,29 @@
+package com.vigilant.core.data
+
+import com.vigilant.core.data.repository.AppRepository
+import com.vigilant.core.data.repository.DefaultAppRepository
+import com.vigilant.core.data.repository.DefaultMetricsRepository
+import com.vigilant.core.data.repository.DefaultProcessRepository
+import com.vigilant.core.data.repository.DefaultRuleRepository
+import com.vigilant.core.data.repository.DefaultSettingsRepository
+import com.vigilant.core.data.repository.DefaultStartupRepository
+import com.vigilant.core.data.repository.MetricsRepository
+import com.vigilant.core.data.repository.ProcessRepository
+import com.vigilant.core.data.repository.RuleRepository
+import com.vigilant.core.data.repository.SettingsRepository
+import com.vigilant.core.data.repository.StartupRepository
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+
+@Module
+@InstallIn(SingletonComponent::class)
+internal abstract class DataModule {
+    @Binds abstract fun metrics(impl: DefaultMetricsRepository): MetricsRepository
+    @Binds abstract fun processes(impl: DefaultProcessRepository): ProcessRepository
+    @Binds abstract fun rules(impl: DefaultRuleRepository): RuleRepository
+    @Binds abstract fun startup(impl: DefaultStartupRepository): StartupRepository
+    @Binds abstract fun apps(impl: DefaultAppRepository): AppRepository
+    @Binds abstract fun settings(impl: DefaultSettingsRepository): SettingsRepository
+}

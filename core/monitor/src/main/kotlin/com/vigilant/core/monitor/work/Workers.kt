@@ -1,0 +1,88 @@
+package com.vigilant.core.monitor.work
+
+import android.content.Context
+import androidx.hilt.work.HiltWorker
+import androidx.work.CoroutineWorker
+import androidx.work.WorkerParameters
+import com.vigilant.core.common.Format
+import com.vigilant.core.data.repository.MetricsRepository
+import com.vigilant.core.data.repository.ProcessRepository
+import com.vigilant.core.domain.EnforcePoliciesUseCase
+import com.vigilant.core.domain.PolicyTrigger
+import com.vigilant.core.monitor.Notifications
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
+
+@HiltWorker
+class BootEnforcementWorker @AssistedInject constructor(
+    @Assisted context: Context,
+    @Assisted params: WorkerParameters,
+    private val enforce: EnforcePoliciesUseCase,
+) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        enforce(PolicyTrigger.BOOT)
+        return Result.success()
+    }
+    companion object { const val NAME = "boot-enforcement" }
+}
+
+/** Weekly: ends cached background apps (while charging) so their memory and cache are released. */
+@HiltWorker
+class WeeklyCleanupWorker @AssistedInject constructor(
+    @Assisted context: Context,
+    @Assisted params: WorkerParameters,
+    private val enforce: EnforcePoliciesUseCase,
+    private val notifications: Notifications,
+) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        val count = enforce(PolicyTrigger.MANUAL_CLEANUP)
+        applicationContext.cacheDir.listFiles()?.forEach { it.deleteRecursively() }
+        notifications.summary("Limpeza semanal concluída", Format.plural(count, "app em segundo plano encerrado", "apps em segundo plano encerrados"))
+        return Result.success()
+    }
+    companion object { const val NAME = "weekly-cleanup" }
+}
+
+/** Daily digest of the most used apps and the day's peak readings. */
+@HiltWorker
+class DailySummaryWorker @AssistedInject constructor(
+    @Assisted context: Context,
+    @Assisted params: WorkerParameters,
+    private val processes: ProcessRepository,
+    private val metrics: MetricsRepository,
+    private val notifications: Notifications,
+    private val usage: com.vigilant.core.system.apps.UsageSource,
+    private val packages: com.vigilant.core.system.apps.PackageSource,
+) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        processes.refresh()
+        val top = usage.recentApps(DAY_MS).sortedByDescending { it.foregroundTodayMs }.take(TOP_N)
+        val labels = packages.describe(top.map { it.packageName })
+        val snap = metrics.sampleOnce()
+        val lines = top.joinToString("\n") { "${labels[it.packageName]?.label ?: it.packageName}: ${Format.duration(it.foregroundTodayMs)}" }
+        notifications.summary(
+            "Resumo do dia",
+            "Bateria ${snap.battery.levelPercent}% · RAM ${Format.percentInt(snap.memory.usedFraction)}\n$lines",
+        )
+        return Result.success()
+    }
+    companion object {
+        const val NAME = "daily-summary"
+        private const val DAY_MS = 86_400_000L
+        private const val TOP_N = 3
+    }
+}
+
+/** Keeps the history table bounded (24 h). */
+@HiltWorker
+class HistoryPruneWorker @AssistedInject constructor(
+    @Assisted context: Context,
+    @Assisted params: WorkerParameters,
+    private val metrics: MetricsRepository,
+) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        metrics.prune(olderThanMs = 24 * 60 * 60_000L)
+        return Result.success()
+    }
+    companion object { const val NAME = "history-prune" }
+}

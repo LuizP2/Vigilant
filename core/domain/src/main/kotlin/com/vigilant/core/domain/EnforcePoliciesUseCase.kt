@@ -1,0 +1,42 @@
+package com.vigilant.core.domain
+
+import com.vigilant.core.data.repository.ProcessRepository
+import com.vigilant.core.data.repository.RuleRepository
+import com.vigilant.core.data.repository.SettingsRepository
+import com.vigilant.core.model.KillMode
+import com.vigilant.core.model.KillResult
+import kotlinx.coroutines.flow.first
+import javax.inject.Inject
+
+enum class PolicyTrigger { BOOT, SCREEN_OFF, PERIODIC, MANUAL_CLEANUP }
+
+/**
+ * Applies the user's automation rules. Each trigger maps to a bounded set of packages:
+ * all lookups are batched queries, never one query per app.
+ */
+class EnforcePoliciesUseCase @Inject constructor(
+    private val settings: SettingsRepository,
+    private val rules: RuleRepository,
+    private val processes: ProcessRepository,
+    private val kill: KillAppUseCase,
+) {
+    suspend operator fun invoke(trigger: PolicyTrigger): Int {
+        val s = settings.settings.first()
+        val targets: Set<String> = when (trigger) {
+            PolicyTrigger.BOOT -> rules.startupBlocked().toSet()
+            PolicyTrigger.SCREEN_OFF -> if (s.killOnScreenLock) refreshed { processes.killableBackground() } else emptySet()
+            PolicyTrigger.MANUAL_CLEANUP -> refreshed { processes.killableBackground() }
+            PolicyTrigger.PERIODIC -> {
+                val limit = s.backgroundLimit.maxCached
+                val overLimit = if (limit != null) refreshed { processes.killableBackground(keep = limit) } else emptySet()
+                overLimit + rules.restricted()
+            }
+        }
+        return targets.count { kill(it, KillMode.FORCE_STOP) is KillResult.Killed }
+    }
+
+    private suspend fun refreshed(block: suspend () -> List<String>): Set<String> {
+        processes.refresh()
+        return block().toSet()
+    }
+}

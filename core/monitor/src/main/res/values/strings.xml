@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="monitor_channel_name">Monitor contínuo</string>
+    <string name="alerts_channel_name">Alertas de uso</string>
+    <string name="summary_channel_name">Resumos</string>
+</resources>

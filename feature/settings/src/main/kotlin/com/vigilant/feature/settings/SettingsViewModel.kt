@@ -1,0 +1,69 @@
+package com.vigilant.feature.settings
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
+import com.vigilant.core.data.repository.AppRepository
+import com.vigilant.core.data.repository.RuleRepository
+import com.vigilant.core.data.repository.SettingsRepository
+import com.vigilant.core.model.BackgroundLimit
+import com.vigilant.core.model.InstalledApp
+import com.vigilant.core.model.PermissionsStatus
+import com.vigilant.core.model.PrivilegeStatus
+import com.vigilant.core.model.UsageProfile
+import com.vigilant.core.model.UserSettings
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+enum class Automation { KILL_ON_LOCK, WEEKLY_CLEANUP, FLOATING_MONITOR, DAILY_SUMMARY }
+
+@HiltViewModel
+class SettingsViewModel @Inject constructor(
+    private val repo: SettingsRepository,
+    private val rules: RuleRepository,
+    apps: AppRepository,
+) : ViewModel() {
+
+    val settings: StateFlow<UserSettings> = repo.settings
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UserSettings())
+
+    private val _permissions = MutableStateFlow(PermissionsStatus(true, true, true, PrivilegeStatus.UNAVAILABLE))
+    val permissions: StateFlow<PermissionsStatus> = _permissions.asStateFlow()
+
+    val exceptions: Flow<PagingData<InstalledApp>> = rules.neverKill().cachedIn(viewModelScope)
+
+    /** Created once; only collected while the picker sheet is open. */
+    val pickable: Flow<PagingData<InstalledApp>> = apps.launchable().cachedIn(viewModelScope)
+
+    fun refreshPermissions() { _permissions.value = repo.permissions() }
+
+    fun setProfile(profile: UsageProfile) = update { it.copy(profile = profile) }
+    fun setLimit(limit: BackgroundLimit) = update { it.copy(backgroundLimit = limit) }
+
+    fun setAutomation(automation: Automation, enabled: Boolean) = update {
+        when (automation) {
+            Automation.KILL_ON_LOCK -> it.copy(killOnScreenLock = enabled)
+            Automation.WEEKLY_CLEANUP -> it.copy(weeklyCleanup = enabled)
+            Automation.FLOATING_MONITOR -> it.copy(floatingMonitor = enabled)
+            Automation.DAILY_SUMMARY -> it.copy(dailySummary = enabled)
+        }
+    }
+
+    fun stepCpuAlert(direction: Int) = update {
+        val next = it.cpuAlertPercent + direction * UserSettings.CPU_ALERT_STEP
+        it.copy(cpuAlertPercent = next.coerceIn(UserSettings.CPU_ALERT_MIN, UserSettings.CPU_ALERT_MAX))
+    }
+
+    fun addException(app: InstalledApp) = viewModelScope.launch { rules.setNeverKill(app.packageName, app.label, true) }
+    fun removeException(app: InstalledApp) = viewModelScope.launch { rules.setNeverKill(app.packageName, app.label, false) }
+
+    private fun update(transform: (UserSettings) -> UserSettings) = viewModelScope.launch { repo.update(transform) }
+}

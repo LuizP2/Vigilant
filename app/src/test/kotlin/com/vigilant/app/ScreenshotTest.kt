@@ -1,0 +1,158 @@
+package com.vigilant.app
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.paging.PagingData
+import androidx.paging.compose.collectAsLazyPagingItems
+import com.github.takahirom.roborazzi.captureRoboImage
+import com.vigilant.core.data.repository.Dashboard
+import com.vigilant.core.designsystem.theme.Vigilant
+import com.vigilant.core.designsystem.theme.VigilantTheme
+import com.vigilant.core.model.AppComponent
+import com.vigilant.core.model.AppDetails
+import com.vigilant.core.model.AppKind
+import com.vigilant.core.model.AppProcess
+import com.vigilant.core.model.AppRule
+import com.vigilant.core.model.AppStorage
+import com.vigilant.core.model.BatteryState
+import com.vigilant.core.model.CpuUsage
+import com.vigilant.core.model.DeviceSnapshot
+import com.vigilant.core.model.Impact
+import com.vigilant.core.model.InstalledApp
+import com.vigilant.core.model.MemoryUsage
+import com.vigilant.core.model.MetricSample
+import com.vigilant.core.model.PermissionsStatus
+import com.vigilant.core.model.PrivilegeStatus
+import com.vigilant.core.model.StartupEntry
+import com.vigilant.core.model.StartupSummary
+import com.vigilant.core.model.StartupTrigger
+import com.vigilant.core.model.StorageUsage
+import com.vigilant.core.model.ThermalState
+import com.vigilant.core.model.ThermalStatus
+import com.vigilant.core.model.UsageBucket
+import com.vigilant.core.model.UserSettings
+import com.vigilant.feature.details.DetailsScreen
+import com.vigilant.feature.details.DetailsUiState
+import com.vigilant.feature.processes.ProcessesScreen
+import com.vigilant.feature.processes.ProcessesUiState
+import com.vigilant.feature.processes.Toast
+import com.vigilant.feature.settings.SettingsScreen
+import com.vigilant.feature.startup.StartupScreen
+import kotlinx.coroutines.flow.flowOf
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** Visual regression for every screen, fed with deterministic fake data (no device needed). */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w390dp-h844dp-xxhdpi")
+class ScreenshotTest {
+    @get:Rule val compose = createComposeRule()
+
+    private val now = 1_800_000_000_000L
+    private val gb = 1024L * 1024 * 1024
+
+    private fun shot(name: String, content: @Composable () -> Unit) {
+        compose.setContent {
+            VigilantTheme { Box(Modifier.fillMaxSize().background(Vigilant.colors.background)) { content() } }
+        }
+        compose.onRoot().captureRoboImage("screenshots/$name.png")
+    }
+
+    private val dashboard = Dashboard(
+        snapshot = DeviceSnapshot(
+            timestampMs = now,
+            cpu = CpuUsage(42f, 8, currentFreqMhz = 1804),
+            memory = MemoryUsage(8 * gb, (2.9 * gb).toLong(), lowMemory = false),
+            battery = BatteryState(67, false, 31f, drainPercentPerHour = 11f),
+            thermal = ThermalState(38f, ThermalStatus.NORMAL),
+            storage = StorageUsage(128 * gb, 41 * gb),
+        ),
+        cpuHistory = listOf(30, 34, 28, 46, 40, 58, 44, 50, 36, 54, 48, 62, 56).map(Int::toFloat),
+        isLive = true,
+    )
+
+    private fun proc(pkg: String, label: String, kind: AppKind, agoMin: Long, todayMin: Long, neverKill: Boolean = false) =
+        AppProcess(pkg, label, kind, now - agoMin * 60_000, todayMin * 60_000, 0, AppRule(pkg, neverKill = neverKill))
+
+    @Test fun processes() = shot("processes") {
+        val items = flowOf(
+            PagingData.from(
+                listOf(
+                    proc("com.android.chrome", "Chrome", AppKind.FOREGROUND, 0, 74),
+                    proc("com.instagram.android", "Instagram", AppKind.BACKGROUND, 12, 134),
+                    proc("com.zhiliaoapp.musically", "TikTok", AppKind.BACKGROUND, 40, 52),
+                    proc("com.spotify.music", "Spotify", AppKind.BACKGROUND, 5, 18),
+                    proc("com.google.android.gms", "Google Play Services", AppKind.SYSTEM, 1, 0),
+                    proc("com.whatsapp", "WhatsApp", AppKind.BACKGROUND, 3, 41, neverKill = true),
+                ),
+            ),
+        ).collectAsLazyPagingItems()
+        ProcessesScreen(
+            state = ProcessesUiState(lastRefreshMs = now, toast = Toast("Encerrando TikTok…", undoable = true)),
+            dashboard = dashboard, activeCount = 37, items = items,
+            onRefresh = {}, onFilter = {}, onToggleSort = {}, onOpenDetails = {}, onAskKill = {},
+            onPickMode = {}, onDismissSheet = {}, onConfirmKill = {}, onUndo = {},
+        )
+    }
+
+    @Test fun details() = shot("details") {
+        DetailsScreen(
+            details = AppDetails(
+                packageName = "com.instagram.android", label = "Instagram", kind = AppKind.BACKGROUND,
+                versionName = "312.0.0.32", uid = 10214, targetSdk = 34,
+                installedAtMs = now - 200L * 86_400_000, updatedAtMs = now - 3L * 86_400_000,
+                lastUsedAtMs = System.currentTimeMillis() - 134 * 60_000, foregroundTodayMs = 134 * 60_000,
+                storage = AppStorage(310L shl 20, 540L shl 20, 186L shl 20), networkLastHourBytes = 18L shl 20,
+                services = listOf("FbnsService", "MediaUploadService", "SyncAdapterService", "JobSchedulerService", "PushService")
+                    .map { AppComponent("com.instagram.$it", exported = it == "FbnsService") },
+                bootReceivers = 2, rule = AppRule("com.instagram.android", restrictBackground = true),
+            ),
+            history = listOf(62, 58, 66, 40, 52, 70, 64, 30, 46, 72, 68, 60, 38, 56, 50, 62)
+                .mapIndexed { i, v -> MetricSample(now + i * 60_000L, 100f - v, 0.6f, 38f, 67) },
+            state = DetailsUiState(usage = (0 until 7).map { UsageBucket(now - (6 - it) * 86_400_000L, (40L + it * 13) * 60_000) }),
+            onBack = {}, onMetric = {}, onRestrict = {}, onNeverKill = {}, onForceStop = {}, onOpenSystem = {},
+        )
+    }
+
+    @Test fun startup() = shot("startup") {
+        fun e(pkg: String, label: String, impact: Impact, trig: String, blocked: Boolean = false) =
+            StartupEntry(pkg, label, StartupTrigger.BOOT, trig, 1, impact, blocked)
+        val items = flowOf(
+            PagingData.from(
+                listOf(
+                    e("tt", "TikTok", Impact.HIGH, "Ao ligar · 3 receivers"),
+                    e("ig", "Instagram", Impact.HIGH, "Ao ligar · push"),
+                    e("fb", "Facebook", Impact.HIGH, "Ao ligar · 4 receivers"),
+                    e("wa", "WhatsApp", Impact.MEDIUM, "Ao ligar · mensagens"),
+                    e("sp", "Spotify", Impact.MEDIUM, "Ao ligar · mídia"),
+                    e("mf", "Mi Fitness", Impact.LOW, "Ao ligar · Bluetooth"),
+                    e("gm", "Gmail", Impact.LOW, "Ao ligar · sync", blocked = true),
+                ),
+            ),
+        ).collectAsLazyPagingItems()
+        StartupScreen(StartupTrigger.BOOT, StartupSummary(11, 10, 3), items, {}, { _, _ -> }, {})
+    }
+
+    @Test fun settings() = shot("settings") {
+        val exceptions = flowOf(
+            PagingData.from(listOf("WhatsApp", "Spotify", "Mi Fitness").map { InstalledApp(it, it, false) }),
+        ).collectAsLazyPagingItems()
+        SettingsScreen(
+            settings = UserSettings(killOnScreenLock = true, floatingMonitor = true),
+            permissions = PermissionsStatus(usageAccess = true, notifications = true, overlay = false, privileged = PrivilegeStatus.UNAVAILABLE),
+            exceptions = exceptions,
+            onProfile = {}, onAutomation = { _, _ -> }, onLimit = {}, onCpuStep = {}, onRemoveException = {},
+            onAddException = {}, onUsageAccess = {}, onNotifications = {}, onOverlay = {},
+        )
+    }
+}

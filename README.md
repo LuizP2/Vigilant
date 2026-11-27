@@ -1,2 +1,67 @@
 # Vigilant
-qualquer coisa
+
+App Android nativo (Kotlin + Jetpack Compose) para **monitorar e controlar recursos do aparelho**: CPU, RAM, temperatura, armazenamento e bateria, além dos apps em execução e dos que iniciam sozinhos. A interface segue a paleta **Verde Android** do design.
+
+| Processos | Detalhes | Inicialização | Ajustes |
+|---|---|---|---|
+| ![](app/screenshots/processes.png) | ![](app/screenshots/details.png) | ![](app/screenshots/startup.png) | ![](app/screenshots/settings.png) |
+
+## Funcionalidades
+
+- **Painel ao vivo**: CPU (%, gráfico dos últimos 60 s, núcleos/frequência), RAM, armazenamento, bateria (consumo %/h) e temperatura (zona térmica da CPU, ou da bateria como fallback).
+- **Processos**: apps em primeiro/segundo plano e do sistema, filtros, ordenação (recente / uso hoje), encerrar com **Desfazer de verdade** (a ação espera 4 s antes de ir ao sistema). Apps do sistema e exceções ficam protegidos.
+- **Detalhes do app**: uso hoje, rede na última hora, armazenamento e cache, histórico (CPU/RAM do aparelho nos últimos 15 min, uso do app em 7 dias), serviços declarados, UID/versão/SDK, "Restringir segundo plano" e "Nunca encerrar".
+- **Inicialização**: apps com receivers de boot e gatilhos de despertar (rede, carregador, desbloqueio…), impacto estimado e desativação em lote dos de alto impacto.
+- **Ajustes**: perfil (Economia/Equilíbrio/Desempenho define a frequência de amostragem), encerrar ao bloquear a tela, limpeza semanal, monitor flutuante, resumo diário, limite de apps em segundo plano, alerta de CPU alta e lista "nunca encerrar".
+
+### Limites do Android (sem root)
+
+- O Android não expõe CPU/RAM **por app** de terceiros desde a versão 8. Por isso a lista mostra **tempo de uso**, e as métricas de CPU/RAM são do aparelho.
+- `killBackgroundProcesses` só encerra processos em segundo plano. Um "forçar parada" real e parar um serviço específico exigem privilégio de ADB. Essa parte fica atrás da porta `PrivilegedController`: hoje está ligada a `UnavailablePrivilegedController`, e um adaptador Shizuku pode substituí-la sem mudar quem a chama.
+- Bloquear a inicialização de outro app não é possível sem root. O Vigilant **encerra o app logo após o boot** (`BootReceiver` + `BootEnforcementWorker`).
+- Permissões especiais concedidas nas configurações do sistema: *Acesso ao uso*, *Sobrepor a outros apps* e *Notificações*.
+
+## Arquitetura
+
+Projeto multi-módulo com convention plugins (`build-logic/`) e version catalog (`gradle/libs.versions.toml`).
+
+```mermaid
+graph TD
+  app --> feature:processes & feature:details & feature:startup & feature:settings
+  app --> core:monitor
+  feature:processes & feature:details & feature:startup & feature:settings --> core:domain & core:designsystem
+  core:monitor --> core:domain
+  core:domain --> core:data
+  core:data --> core:system & core:database & core:datastore
+  core:system & core:database & core:datastore & core:designsystem --> core:model
+```
+
+| Módulo | Responsabilidade |
+|---|---|
+| `core:model` | Modelos de domínio em Kotlin puro (JVM) |
+| `core:common` | Dispatchers, `Clock`, formatação pt-BR, intents de sistema |
+| `core:system` | **Portas** e adaptadores Android: métricas, UsageStats, PackageManager, StorageStats/NetworkStats, controle de processos |
+| `core:database` | Room: snapshot de processos, regras por app, inicialização, histórico de métricas |
+| `core:datastore` | Preferências do usuário + **cache de início** |
+| `core:data` | Repositórios (interfaces + implementações), configuração única de Paging |
+| `core:domain` | Casos de uso: `KillAppUseCase`, `EnforcePoliciesUseCase`, `DisableHighImpactStartupUseCase` |
+| `core:designsystem` | Tema Verde Android, ícones, componentes reutilizáveis (cards, switch, gráficos, sheets…) |
+| `core:monitor` | Serviço em primeiro plano, workers (WorkManager), boot receiver, monitor flutuante, notificações |
+| `feature:*` | Telas Compose + ViewModels (Hilt), cada uma com sua rota type-safe |
+
+### Desempenho e dados
+
+- **Cache de início**: o último snapshot e o histórico de CPU ficam salvos (DataStore + memória), e a lista de processos sai de uma tabela Room. Assim o primeiro frame já mostra dados reais, antes da primeira leitura ao vivo. Inclui splash screen e `profileinstaller`.
+- **Sem consultas sem paginação**: todas as listas usam **Paging 3**: Room `PagingSource` para processos, inicialização e exceções, e `ListPagingSource` para APIs sem paginação nativa (PackageManager). O histórico é limitado por janela de tempo e `LIMIT` no SQL.
+- **Sem N+1**: as regras por app vêm por `LEFT JOIN` na mesma consulta da página. Os rótulos dos apps saem de uma única varredura do PackageManager (`describe`), e escritas em lote usam um `SELECT … IN` + um `UPSERT` em transação. Os dados de detalhes são carregados em paralelo.
+- Um único fluxo de amostragem compartilhado (`shareIn` + `WhileSubscribed`) que para quando nenhuma tela observa. O histórico é podado a cada 24 h.
+
+## Build
+
+Requisitos: JDK 17+ e Android SDK 35.
+
+```bash
+./gradlew assembleDebug            # APK em app/build/outputs/apk/debug
+./gradlew testDebugUnitTest        # testes unitários
+./gradlew :app:recordRoborazziDebug  # regera os screenshots (Robolectric + Roborazzi)
+```

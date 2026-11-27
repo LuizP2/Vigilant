@@ -1,0 +1,63 @@
+package com.vigilant.core.datastore
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.vigilant.core.model.BackgroundLimit
+import com.vigilant.core.model.UsageProfile
+import com.vigilant.core.model.UserSettings
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class SettingsDataSource @Inject constructor(
+    @SettingsStore private val store: DataStore<Preferences>,
+) {
+    val settings: Flow<UserSettings> = store.data.map { it.toSettings() }.distinctUntilChanged()
+
+    suspend fun update(transform: (UserSettings) -> UserSettings) {
+        store.edit { prefs ->
+            val next = transform(prefs.toSettings())
+            prefs[Keys.profile] = next.profile.name
+            prefs[Keys.killOnLock] = next.killOnScreenLock
+            prefs[Keys.weeklyCleanup] = next.weeklyCleanup
+            prefs[Keys.floating] = next.floatingMonitor
+            prefs[Keys.daily] = next.dailySummary
+            prefs[Keys.bgLimit] = next.backgroundLimit.name
+            prefs[Keys.cpuAlert] = next.cpuAlertPercent
+        }
+    }
+
+    private fun Preferences.toSettings(): UserSettings {
+        val d = UserSettings()
+        return UserSettings(
+            profile = this[Keys.profile].toEnum(d.profile),
+            killOnScreenLock = this[Keys.killOnLock] ?: d.killOnScreenLock,
+            weeklyCleanup = this[Keys.weeklyCleanup] ?: d.weeklyCleanup,
+            floatingMonitor = this[Keys.floating] ?: d.floatingMonitor,
+            dailySummary = this[Keys.daily] ?: d.dailySummary,
+            backgroundLimit = this[Keys.bgLimit].toEnum(d.backgroundLimit),
+            cpuAlertPercent = this[Keys.cpuAlert] ?: d.cpuAlertPercent,
+        )
+    }
+
+    private inline fun <reified E : Enum<E>> String?.toEnum(default: E): E =
+        this?.let { name -> enumValues<E>().firstOrNull { it.name == name } } ?: default
+
+    private object Keys {
+        val profile = stringPreferencesKey("profile")
+        val killOnLock = booleanPreferencesKey("kill_on_lock")
+        val weeklyCleanup = booleanPreferencesKey("weekly_cleanup")
+        val floating = booleanPreferencesKey("floating_monitor")
+        val daily = booleanPreferencesKey("daily_summary")
+        val bgLimit = stringPreferencesKey("background_limit")
+        val cpuAlert = intPreferencesKey("cpu_alert_percent")
+    }
+}
+

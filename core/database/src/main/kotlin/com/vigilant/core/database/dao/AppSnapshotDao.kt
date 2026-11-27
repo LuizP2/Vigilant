@@ -1,0 +1,87 @@
+package com.vigilant.core.database.dao
+
+import androidx.paging.PagingSource
+import androidx.room.Dao
+import androidx.room.Query
+import androidx.room.Transaction
+import androidx.room.Upsert
+import com.vigilant.core.database.entity.AppProcessRow
+import com.vigilant.core.database.entity.AppSnapshotEntity
+import com.vigilant.core.database.entity.ProcessCounts
+import com.vigilant.core.model.AppKind
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface AppSnapshotDao {
+
+    /**
+     * Paged, filtered, sorted and joined in SQL.
+     * [kind] null = all kinds. [sortByUsage] false = most recent first.
+     */
+    @Query(
+        """
+        SELECT s.package_name, s.label, s.kind, s.last_used_at, s.foreground_today_ms, s.declared_services,
+               COALESCE(r.never_kill, 0) AS never_kill,
+               COALESCE(r.restrict_background, 0) AS restrict_background,
+               COALESCE(r.startup_blocked, 0) AS startup_blocked
+        FROM app_snapshot s
+        LEFT JOIN app_rule r ON r.package_name = s.package_name
+        WHERE :kind IS NULL OR s.kind = :kind
+        ORDER BY
+            CASE WHEN s.kind = 'FOREGROUND' THEN 0 ELSE 1 END,
+            CASE WHEN :sortByUsage THEN s.foreground_today_ms ELSE s.last_used_at END DESC,
+            s.label COLLATE NOCASE
+        """,
+    )
+    fun page(kind: AppKind?, sortByUsage: Boolean): PagingSource<Int, AppProcessRow>
+
+    @Query(
+        """
+        SELECT COUNT(*) AS total,
+               COALESCE(SUM(CASE WHEN kind = 'BACKGROUND' THEN 1 ELSE 0 END), 0) AS background
+        FROM app_snapshot
+        """,
+    )
+    fun counts(): Flow<ProcessCounts>
+
+    @Query("SELECT * FROM app_snapshot WHERE package_name = :packageName")
+    suspend fun get(packageName: String): AppSnapshotEntity?
+
+    /** Background apps ordered oldest-first, for the cached-process limit. Bounded by [limit]. */
+    @Query(
+        """
+        SELECT s.package_name FROM app_snapshot s
+        LEFT JOIN app_rule r ON r.package_name = s.package_name
+        WHERE s.kind = 'BACKGROUND' AND COALESCE(r.never_kill, 0) = 0
+        ORDER BY s.last_used_at DESC
+        LIMIT -1 OFFSET :keep
+        """,
+    )
+    suspend fun killableBackgroundBeyond(keep: Int): List<String>
+
+    @Query(
+        """
+        SELECT s.package_name FROM app_snapshot s
+        LEFT JOIN app_rule r ON r.package_name = s.package_name
+        WHERE s.kind = 'BACKGROUND' AND COALESCE(r.never_kill, 0) = 0
+        """,
+    )
+    suspend fun killableBackground(): List<String>
+
+    @Upsert suspend fun upsert(items: List<AppSnapshotEntity>)
+
+    @Query("DELETE FROM app_snapshot WHERE refreshed_at < :refreshedAt")
+    suspend fun deleteStale(refreshedAt: Long)
+
+    @Query("DELETE FROM app_snapshot WHERE package_name = :packageName")
+    suspend fun delete(packageName: String)
+
+    /** Atomic swap: readers never see a half-written list. */
+    @Transaction
+    suspend fun replaceAll(items: List<AppSnapshotEntity>, refreshedAt: Long) {
+        items.chunked(UPSERT_CHUNK).forEach { upsert(it) }
+        deleteStale(refreshedAt)
+    }
+
+    companion object { const val UPSERT_CHUNK = 200 }
+}

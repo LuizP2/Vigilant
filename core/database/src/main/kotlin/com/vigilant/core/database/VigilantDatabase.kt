@@ -1,0 +1,47 @@
+package com.vigilant.core.database
+
+import android.content.Context
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import com.vigilant.core.database.dao.AppRuleDao
+import com.vigilant.core.database.dao.AppSnapshotDao
+import com.vigilant.core.database.dao.MetricSampleDao
+import com.vigilant.core.database.dao.StartupDao
+import com.vigilant.core.database.entity.AppRuleEntity
+import com.vigilant.core.database.entity.AppSnapshotEntity
+import com.vigilant.core.database.entity.MetricSampleEntity
+import com.vigilant.core.database.entity.StartupEntryEntity
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Database(
+    entities = [AppSnapshotEntity::class, AppRuleEntity::class, StartupEntryEntity::class, MetricSampleEntity::class],
+    version = 1,
+    exportSchema = true,
+)
+abstract class VigilantDatabase : RoomDatabase() {
+    abstract fun appSnapshotDao(): AppSnapshotDao
+    abstract fun appRuleDao(): AppRuleDao
+    abstract fun startupDao(): StartupDao
+    abstract fun metricSampleDao(): MetricSampleDao
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+object DatabaseModule {
+    @Provides @Singleton
+    fun database(@ApplicationContext context: Context): VigilantDatabase =
+        Room.databaseBuilder(context, VigilantDatabase::class.java, "vigilant.db")
+            .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
+            .build()
+
+    @Provides fun appSnapshotDao(db: VigilantDatabase) = db.appSnapshotDao()
+    @Provides fun appRuleDao(db: VigilantDatabase) = db.appRuleDao()
+    @Provides fun startupDao(db: VigilantDatabase) = db.startupDao()
+    @Provides fun metricSampleDao(db: VigilantDatabase) = db.metricSampleDao()
+}

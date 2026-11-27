@@ -1,0 +1,32 @@
+package com.vigilant.core.system
+
+import com.vigilant.core.system.apps.AndroidAppResourceSource
+import com.vigilant.core.system.apps.AndroidPackageSource
+import com.vigilant.core.system.apps.AndroidUsageSource
+import com.vigilant.core.system.apps.AppResourceSource
+import com.vigilant.core.system.apps.PackageSource
+import com.vigilant.core.system.apps.UsageSource
+import com.vigilant.core.system.control.AndroidPermissionSource
+import com.vigilant.core.system.control.AndroidProcessController
+import com.vigilant.core.system.control.PermissionSource
+import com.vigilant.core.system.control.PrivilegedController
+import com.vigilant.core.system.control.ProcessController
+import com.vigilant.core.system.control.UnavailablePrivilegedController
+import com.vigilant.core.system.metrics.AndroidDeviceMetricsSource
+import com.vigilant.core.system.metrics.DeviceMetricsSource
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+
+@Module
+@InstallIn(SingletonComponent::class)
+internal abstract class SystemModule {
+    @Binds abstract fun metrics(impl: AndroidDeviceMetricsSource): DeviceMetricsSource
+    @Binds abstract fun usage(impl: AndroidUsageSource): UsageSource
+    @Binds abstract fun packages(impl: AndroidPackageSource): PackageSource
+    @Binds abstract fun resources(impl: AndroidAppResourceSource): AppResourceSource
+    @Binds abstract fun process(impl: AndroidProcessController): ProcessController
+    @Binds abstract fun privileged(impl: UnavailablePrivilegedController): PrivilegedController
+    @Binds abstract fun permissions(impl: AndroidPermissionSource): PermissionSource
+}

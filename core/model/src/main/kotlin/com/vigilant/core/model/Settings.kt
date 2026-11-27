@@ -1,0 +1,48 @@
+package com.vigilant.core.model
+
+enum class UsageProfile(val samplingIntervalMs: Long) {
+    ECONOMY(30_000L),
+    BALANCED(10_000L),
+    PERFORMANCE(3_000L),
+}
+
+enum class BackgroundLimit(val maxCached: Int?) {
+    DEFAULT(null), FOUR(4), TWO(2), NONE(0)
+}
+
+data class UserSettings(
+    val profile: UsageProfile = UsageProfile.BALANCED,
+    val killOnScreenLock: Boolean = true,
+    val weeklyCleanup: Boolean = false,
+    val floatingMonitor: Boolean = false,
+    val dailySummary: Boolean = false,
+    val backgroundLimit: BackgroundLimit = BackgroundLimit.DEFAULT,
+    val cpuAlertPercent: Int = 40,
+) {
+    /** The foreground monitor only needs to run when an automation depends on it. */
+    val needsMonitorService: Boolean
+        get() = killOnScreenLock || floatingMonitor || backgroundLimit != BackgroundLimit.DEFAULT
+
+    companion object {
+        const val CPU_ALERT_MIN = 10
+        const val CPU_ALERT_MAX = 90
+        const val CPU_ALERT_STEP = 10
+    }
+}
+
+enum class PrivilegeStatus { UNAVAILABLE, NOT_GRANTED, GRANTED }
+
+data class PermissionsStatus(
+    val usageAccess: Boolean,
+    val notifications: Boolean,
+    val overlay: Boolean,
+    val privileged: PrivilegeStatus,
+)
+
+enum class KillMode { FORCE_STOP, SERVICES_ONLY }
+
+sealed interface KillResult {
+    data class Killed(val packageName: String) : KillResult
+    data class Protected(val packageName: String) : KillResult
+    data class Unsupported(val reason: String) : KillResult
+}
