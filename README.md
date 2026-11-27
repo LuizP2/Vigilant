@@ -63,6 +63,17 @@ graph TD
 - O banco tem migrações versionadas (v1→v2 testada com `MigrationTestHelper`), então atualizar o app não apaga regras nem modos.
 - Um único fluxo de amostragem compartilhado (`shareIn` + `WhileSubscribed`) que para quando nenhuma tela observa. O histórico é podado a cada 24 h.
 
+## Desenvolvimento orientado a testes
+
+Toda feature nova é feita com **TDD** (red → green → refactor). As regras completas estão em [`CLAUDE.md`](CLAUDE.md). A suíte tem:
+
+- **Unitários** por módulo (modelos, formatação, parsers, use cases);
+- **Integração** (`app/src/test/.../integration`): grafo real do Hilt, Room em memória e DataStore, com só as portas do Android trocadas por fakes do `:core:testing` (`FakeDevice` descreve o "celular");
+- **UI de integração**: telas reais com ViewModels reais, guiadas pelo Compose;
+- **Screenshots** (Roborazzi) e **migração do banco**.
+
+O CI (`.github/workflows/ci.yml`) roda tudo em cada push e PR.
+
 ## Build
 
 Requisitos: JDK 17+ e Android SDK 35.
