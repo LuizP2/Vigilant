@@ -25,14 +25,15 @@ import dagger.hilt.components.SingletonComponent
 
 @Module
 @InstallIn(SingletonComponent::class)
-internal abstract class SystemModule {
-    @Binds abstract fun metrics(impl: AndroidDeviceMetricsSource): DeviceMetricsSource
-    @Binds abstract fun usage(impl: AndroidUsageSource): UsageSource
-    @Binds abstract fun packages(impl: AndroidPackageSource): PackageSource
-    @Binds abstract fun resources(impl: AndroidAppResourceSource): AppResourceSource
-    @Binds abstract fun process(impl: AndroidProcessController): ProcessController
-    @Binds abstract fun privileged(impl: UnavailablePrivilegedController): PrivilegedController
-    @Binds abstract fun permissions(impl: AndroidPermissionSource): PermissionSource
-    @Binds abstract fun focus(impl: AndroidFocusController): FocusController
-    @Binds abstract fun launcher(impl: AndroidAppLauncher): AppLauncher
+/** Public so tests can replace it with @TestInstallIn; bindings stay internal. */
+abstract class SystemModule {
+    @Binds internal abstract fun metrics(impl: AndroidDeviceMetricsSource): DeviceMetricsSource
+    @Binds internal abstract fun usage(impl: AndroidUsageSource): UsageSource
+    @Binds internal abstract fun packages(impl: AndroidPackageSource): PackageSource
+    @Binds internal abstract fun resources(impl: AndroidAppResourceSource): AppResourceSource
+    @Binds internal abstract fun process(impl: AndroidProcessController): ProcessController
+    @Binds internal abstract fun privileged(impl: UnavailablePrivilegedController): PrivilegedController
+    @Binds internal abstract fun permissions(impl: AndroidPermissionSource): PermissionSource
+    @Binds internal abstract fun focus(impl: AndroidFocusController): FocusController
+    @Binds internal abstract fun launcher(impl: AndroidAppLauncher): AppLauncher
 }

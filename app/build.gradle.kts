@@ -75,4 +75,11 @@ dependencies {
     testImplementation(libs.paging.compose)
     testImplementation(projects.core.model)
     debugImplementation(libs.compose.ui.test.manifest)
+
+    // Integration tests: real Hilt graph + Room + DataStore, fake Android system ports.
+    testImplementation(projects.core.testing)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.truth)
+    testImplementation(libs.paging.testing)
+    kspTest(libs.hilt.compiler)
 }

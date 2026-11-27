@@ -75,6 +75,7 @@ class UpdateRepository @Inject constructor(
 
 @Module
 @InstallIn(SingletonComponent::class)
-internal abstract class UpdateModule {
-    @Binds abstract fun source(impl: GitHubReleaseSource): ReleaseSource
+/** Public so tests can replace it with @TestInstallIn; bindings stay internal. */
+abstract class UpdateModule {
+    @Binds internal abstract fun source(impl: GitHubReleaseSource): ReleaseSource
 }
