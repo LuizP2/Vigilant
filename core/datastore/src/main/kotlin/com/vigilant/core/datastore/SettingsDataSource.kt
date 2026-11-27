@@ -31,6 +31,8 @@ class SettingsDataSource @Inject constructor(
             prefs[Keys.daily] = next.dailySummary
             prefs[Keys.bgLimit] = next.backgroundLimit.name
             prefs[Keys.cpuAlert] = next.cpuAlertPercent
+            prefs[Keys.theme] = next.theme.name
+            prefs[Keys.autoUpdate] = next.autoUpdateCheck
         }
     }
 
@@ -44,6 +46,8 @@ class SettingsDataSource @Inject constructor(
             dailySummary = this[Keys.daily] ?: d.dailySummary,
             backgroundLimit = this[Keys.bgLimit].toEnum(d.backgroundLimit),
             cpuAlertPercent = this[Keys.cpuAlert] ?: d.cpuAlertPercent,
+            theme = this[Keys.theme].toEnum(d.theme),
+            autoUpdateCheck = this[Keys.autoUpdate] ?: d.autoUpdateCheck,
         )
     }
 
@@ -58,6 +62,8 @@ class SettingsDataSource @Inject constructor(
         val daily = booleanPreferencesKey("daily_summary")
         val bgLimit = stringPreferencesKey("background_limit")
         val cpuAlert = intPreferencesKey("cpu_alert_percent")
+        val theme = stringPreferencesKey("theme")
+        val autoUpdate = booleanPreferencesKey("auto_update_check")
     }
 }
 

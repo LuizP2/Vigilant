@@ -10,6 +10,17 @@ enum class BackgroundLimit(val maxCached: Int?) {
     DEFAULT(null), FOUR(4), TWO(2), NONE(0)
 }
 
+/** Palettes from the design canvas. */
+enum class AppTheme(val label: String, val isLight: Boolean = false) {
+    VERDE("Verde Android"),
+    AZUL("Azul original"),
+    ROXO("Roxo neon"),
+    CIANO("Ciano tech"),
+    AMBAR("Âmbar"),
+    MAGENTA("Magenta synthwave"),
+    CLARO("Claro", isLight = true),
+}
+
 data class UserSettings(
     val profile: UsageProfile = UsageProfile.BALANCED,
     val killOnScreenLock: Boolean = true,
@@ -18,6 +29,8 @@ data class UserSettings(
     val dailySummary: Boolean = false,
     val backgroundLimit: BackgroundLimit = BackgroundLimit.DEFAULT,
     val cpuAlertPercent: Int = 40,
+    val theme: AppTheme = AppTheme.VERDE,
+    val autoUpdateCheck: Boolean = true,
 ) {
     /** The foreground monitor only needs to run when an automation depends on it. */
     val needsMonitorService: Boolean

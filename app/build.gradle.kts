@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.vigilant.android.application)
     alias(libs.plugins.vigilant.android.compose)
@@ -10,16 +12,33 @@ android {
     namespace = "com.vigilant.app"
     defaultConfig {
         applicationId = "com.vigilant"
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
+        // Releases are fetched from this GitHub repo; override with -Pvigilant.updateRepo=owner/repo
+        val updateRepo = (project.findProperty("vigilant.updateRepo") as String?) ?: "LuizP2/vigilant"
+        buildConfigField("String", "UPDATE_REPO", "\"$updateRepo\"")
+    }
+    buildFeatures.buildConfig = true
+    // Release key: keystore.properties locally, or VIGILANT_* env vars in CI. Falls back to debug signing.
+    val signing = Properties().apply {
+        rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
+    }
+    fun secret(key: String, env: String): String? = signing.getProperty(key) ?: System.getenv(env)
+    val releaseStore = secret("storeFile", "VIGILANT_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
+    signingConfigs {
+        if (releaseStore != null) create("release") {
+            storeFile = releaseStore
+            storePassword = secret("storePassword", "VIGILANT_STORE_PASSWORD")
+            keyAlias = secret("keyAlias", "VIGILANT_KEY_ALIAS")
+            keyPassword = secret("keyPassword", "VIGILANT_KEY_PASSWORD")
+        }
     }
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Debug-signed so `assembleRelease` produces an installable APK out of the box; swap for a real keystore.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
     testOptions.unitTests.isIncludeAndroidResources = true
@@ -30,6 +49,7 @@ dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.core.domain)
     implementation(projects.core.monitor)
+    implementation(projects.core.update)
     implementation(projects.feature.processes)
     implementation(projects.feature.details)
     implementation(projects.feature.startup)

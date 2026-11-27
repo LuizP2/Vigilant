@@ -65,7 +65,7 @@ fun ActionToast(message: String, actionLabel: String?, onAction: () -> Unit, mod
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(message, color = c.onAccent, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium), modifier = Modifier.weight(1f).padding(vertical = 4.dp))
+        Text(message, color = c.onInverse, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium), modifier = Modifier.weight(1f).padding(vertical = 4.dp))
         if (actionLabel != null) {
             Text(
                 actionLabel,

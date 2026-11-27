@@ -114,7 +114,7 @@ private fun StartupRow(entry: StartupEntry, onToggle: (StartupEntry, Boolean) ->
     val (fg, bg, label) = when (entry.impact) {
         Impact.HIGH -> Triple(c.danger, c.dangerSurface, "Impacto alto")
         Impact.MEDIUM -> Triple(c.warning, c.warningSurface, "Impacto médio")
-        Impact.LOW -> Triple(c.accentSoft, c.successSurface, "Impacto baixo")
+        Impact.LOW -> Triple(c.success, c.successSurface, "Impacto baixo")
     }
     VigilantCard(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

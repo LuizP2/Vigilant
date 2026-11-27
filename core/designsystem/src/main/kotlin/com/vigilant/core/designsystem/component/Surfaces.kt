@@ -79,7 +79,7 @@ fun AppAvatar(label: String, key: String, modifier: Modifier = Modifier, size: D
     ) {
         Text(
             text = label.firstOrNull()?.uppercase() ?: "?",
-            color = Vigilant.colors.onAccent,
+            color = Vigilant.colors.onAvatar,
             fontWeight = FontWeight.Bold,
             fontSize = (size.value * 0.4f).sp,
         )

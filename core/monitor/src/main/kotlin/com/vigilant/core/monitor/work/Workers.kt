@@ -73,6 +73,30 @@ class DailySummaryWorker @AssistedInject constructor(
     }
 }
 
+/** Daily: asks GitHub for a newer release and notifies once per version. */
+@HiltWorker
+class UpdateCheckWorker @AssistedInject constructor(
+    @Assisted context: Context,
+    @Assisted params: WorkerParameters,
+    private val updates: com.vigilant.core.update.UpdateRepository,
+    private val notifications: Notifications,
+) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        val release = updates.checkNow() ?: return Result.success()
+        val prefs = applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (prefs.getString(KEY_NOTIFIED, null) != release.version) {
+            notifications.summary("Vigilant ${release.version} disponível", "Abra Ajustes › Atualizações para baixar e instalar.")
+            prefs.edit().putString(KEY_NOTIFIED, release.version).apply()
+        }
+        return Result.success()
+    }
+    companion object {
+        const val NAME = "update-check"
+        private const val PREFS = "update_check"
+        private const val KEY_NOTIFIED = "notified_version"
+    }
+}
+
 /** Keeps the history table bounded (24 h). */
 @HiltWorker
 class HistoryPruneWorker @AssistedInject constructor(

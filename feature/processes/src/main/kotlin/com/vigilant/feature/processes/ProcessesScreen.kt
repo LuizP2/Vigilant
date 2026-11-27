@@ -244,7 +244,7 @@ private fun ResourcesCard(dashboard: Dashboard?, modifier: Modifier = Modifier) 
                 value = Format.celsius(snap?.thermal?.cpuTemperatureC),
                 footer = status.label(),
                 footerColor = when (status) {
-                    ThermalStatus.NORMAL -> c.accentSoft
+                    ThermalStatus.NORMAL -> c.success
                     ThermalStatus.WARM -> c.warning
                     else -> c.danger
                 },

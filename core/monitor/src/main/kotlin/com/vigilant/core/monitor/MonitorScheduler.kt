@@ -10,6 +10,8 @@ import com.vigilant.core.data.repository.SettingsRepository
 import com.vigilant.core.model.UserSettings
 import com.vigilant.core.monitor.work.DailySummaryWorker
 import com.vigilant.core.monitor.work.HistoryPruneWorker
+import com.vigilant.core.monitor.work.UpdateCheckWorker
+import androidx.work.NetworkType
 import com.vigilant.core.monitor.work.WeeklyCleanupWorker
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
@@ -45,11 +47,18 @@ class MonitorScheduler @Inject constructor(
         toggle(s.dailySummary, DailySummaryWorker.NAME) {
             PeriodicWorkRequestBuilder<DailySummaryWorker>(1, TimeUnit.DAYS).build()
         }
+        scheduleUpdates(s.autoUpdateCheck)
         toggle(s.weeklyCleanup, WeeklyCleanupWorker.NAME) {
             PeriodicWorkRequestBuilder<WeeklyCleanupWorker>(7, TimeUnit.DAYS)
                 .setConstraints(Constraints.Builder().setRequiresCharging(true).build())
                 .build()
         }
+    }
+
+    private fun scheduleUpdates(enabled: Boolean) = toggle(enabled, UpdateCheckWorker.NAME) {
+        PeriodicWorkRequestBuilder<UpdateCheckWorker>(1, TimeUnit.DAYS)
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .build()
     }
 
     private fun toggle(enabled: Boolean, name: String, request: () -> androidx.work.PeriodicWorkRequest) {

@@ -16,6 +16,7 @@ import com.vigilant.core.designsystem.theme.VigilantTheme
 import com.vigilant.core.model.AppComponent
 import com.vigilant.core.model.AppDetails
 import com.vigilant.core.model.AppKind
+import com.vigilant.core.model.AppTheme
 import com.vigilant.core.model.AppProcess
 import com.vigilant.core.model.AppRule
 import com.vigilant.core.model.AppStorage
@@ -70,9 +71,9 @@ class ScreenshotTest {
     private val now = 1_800_000_000_000L
     private val gb = 1024L * 1024 * 1024
 
-    private fun shot(name: String, content: @Composable () -> Unit) {
+    private fun shot(name: String, theme: AppTheme = AppTheme.VERDE, content: @Composable () -> Unit) {
         compose.setContent {
-            VigilantTheme { Box(Modifier.fillMaxSize().background(Vigilant.colors.background)) { content() } }
+            VigilantTheme(theme) { Box(Modifier.fillMaxSize().background(Vigilant.colors.background)) { content() } }
         }
         compose.onRoot().captureRoboImage("screenshots/$name.png")
     }
@@ -93,7 +94,12 @@ class ScreenshotTest {
     private fun proc(pkg: String, label: String, kind: AppKind, agoMin: Long, todayMin: Long, neverKill: Boolean = false) =
         AppProcess(pkg, label, kind, now - agoMin * 60_000, todayMin * 60_000, 0, AppRule(pkg, neverKill = neverKill))
 
-    @Test fun processes() = shot("processes") {
+    @Test fun processes() = processesIn(AppTheme.VERDE, "processes")
+    @Test fun processesRoxo() = processesIn(AppTheme.ROXO, "theme-roxo")
+    @Test fun processesClaro() = processesIn(AppTheme.CLARO, "theme-claro")
+    @Test fun processesAmbar() = processesIn(AppTheme.AMBAR, "theme-ambar")
+
+    private fun processesIn(theme: AppTheme, name: String) = shot(name, theme) {
         val items = flowOf(
             PagingData.from(
                 listOf(
@@ -152,12 +158,12 @@ class ScreenshotTest {
         StartupScreen(StartupTrigger.BOOT, StartupSummary(11, 10, 3), items, {}, { _, _ -> }, {})
     }
 
-    @Test fun settings() = shot("settings") {
+    @Test fun settings() = shot("settings", AppTheme.CIANO) {
         val exceptions = flowOf(
             PagingData.from(listOf("WhatsApp", "Spotify", "Mi Fitness").map { InstalledApp(it, it, false) }),
         ).collectAsLazyPagingItems()
         SettingsScreen(
-            settings = UserSettings(killOnScreenLock = true, floatingMonitor = true),
+            settings = UserSettings(killOnScreenLock = true, floatingMonitor = true, theme = AppTheme.CIANO),
             permissions = PermissionsStatus(usageAccess = true, notifications = true, overlay = false, privileged = PrivilegeStatus.UNAVAILABLE),
             exceptions = exceptions,
             onProfile = {}, onAutomation = { _, _ -> }, onLimit = {}, onCpuStep = {}, onRemoveException = {},

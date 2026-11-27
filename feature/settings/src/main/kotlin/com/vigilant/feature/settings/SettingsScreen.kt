@@ -53,6 +53,7 @@ import com.vigilant.core.designsystem.component.VigilantSwitch
 import com.vigilant.core.designsystem.icon.VigilantIcons
 import com.vigilant.core.designsystem.theme.Vigilant
 import com.vigilant.core.model.BackgroundLimit
+import com.vigilant.core.model.AppTheme
 import com.vigilant.core.model.InstalledApp
 import com.vigilant.core.model.PermissionsStatus
 import com.vigilant.core.model.PrivilegeStatus
@@ -71,6 +72,7 @@ fun SettingsRoute(viewModel: SettingsViewModel = hiltViewModel()) {
     val context = LocalContext.current
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val permissions by viewModel.permissions.collectAsStateWithLifecycle()
+    val update by viewModel.updateState.collectAsStateWithLifecycle()
     var picker by rememberSaveable { mutableStateOf(false) }
     val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { viewModel.refreshPermissions() }
 
@@ -105,6 +107,18 @@ fun SettingsRoute(viewModel: SettingsViewModel = hiltViewModel()) {
         onNotifications = requestNotifications,
         onOverlay = { context.startActivity(SystemIntents.overlay(context.packageName)) },
         onDoNotDisturb = { context.startActivity(SystemIntents.doNotDisturbAccess()) },
+        onTheme = viewModel::setTheme,
+        updates = {
+            UpdatesCard(
+                currentVersion = viewModel.currentVersion,
+                state = update,
+                autoCheck = settings.autoUpdateCheck,
+                onAutoCheck = viewModel::setAutoUpdate,
+                onCheck = viewModel::checkUpdate,
+                onDownload = viewModel::downloadUpdate,
+                onInstall = { viewModel.installStep()?.let(context::startActivity) },
+            )
+        },
     )
 
     if (picker) {
@@ -135,6 +149,8 @@ fun SettingsScreen(
     onNotifications: () -> Unit,
     onOverlay: () -> Unit,
     onDoNotDisturb: () -> Unit = {},
+    onTheme: (AppTheme) -> Unit = {},
+    updates: @Composable () -> Unit = {},
 ) {
     val c = Vigilant.colors
     LazyColumn(
@@ -147,6 +163,9 @@ fun SettingsScreen(
                 Text("Ajustes", style = MaterialTheme.typography.headlineMedium, color = c.text)
                 Text("Automação e qualidade de vida", style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
             }
+        }
+        item {
+            Section("Aparência") { ThemePicker(settings.theme, onTheme) }
         }
         item {
             Section("Perfil de uso") {
@@ -227,6 +246,9 @@ fun SettingsScreen(
                     }
                 }
             }
+        }
+        item {
+            Section("Atualizações") { updates() }
         }
         item {
             Section("Permissões do Vigilant") {

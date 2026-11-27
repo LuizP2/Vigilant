@@ -3,6 +3,8 @@ package com.vigilant.core.designsystem.theme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import com.vigilant.core.model.AppTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
@@ -39,9 +41,24 @@ object VigilantTextStyles {
 }
 
 @Composable
-fun VigilantTheme(content: @Composable () -> Unit) {
-    val colors = VigilantColors()
-    val scheme = darkColorScheme(
+fun VigilantTheme(theme: AppTheme = AppTheme.VERDE, content: @Composable () -> Unit) {
+    val colors = VigilantPalettes.of(theme)
+    val build = if (colors.isLight) ::lightScheme else ::darkScheme
+    val scheme = build(colors)
+    CompositionLocalProvider(LocalVigilantColors provides colors) {
+        MaterialTheme(colorScheme = scheme, typography = VigilantTypography, content = content)
+    }
+}
+
+private fun lightScheme(colors: VigilantColors) = lightColorScheme(
+    primary = colors.accent, onPrimary = colors.onAccent, secondary = colors.accentSoft,
+    background = colors.background, onBackground = colors.text, surface = colors.surface, onSurface = colors.text,
+    surfaceVariant = colors.surfaceRaised, onSurfaceVariant = colors.textSecondary, outline = colors.outline,
+    error = colors.danger, onError = colors.onAccent,
+    surfaceContainer = colors.surface, surfaceContainerHigh = colors.surface,
+)
+
+private fun darkScheme(colors: VigilantColors) = darkColorScheme(
         primary = colors.accent,
         onPrimary = colors.onAccent,
         secondary = colors.accentSoft,
@@ -54,11 +71,9 @@ fun VigilantTheme(content: @Composable () -> Unit) {
         outline = colors.outline,
         error = colors.danger,
         onError = colors.onAccent,
+        surfaceContainer = colors.surface,
+        surfaceContainerHigh = colors.surface,
     )
-    CompositionLocalProvider(LocalVigilantColors provides colors) {
-        MaterialTheme(colorScheme = scheme, typography = VigilantTypography, content = content)
-    }
-}
 
 object Vigilant {
     val colors: VigilantColors

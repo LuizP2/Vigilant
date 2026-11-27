@@ -44,8 +44,13 @@ data class VigilantColors(
     val dangerOutline: Color = VerdeAndroid.DangerOutline,
     val successSurface: Color = VerdeAndroid.SuccessSurface,
     val scrim: Color = VerdeAndroid.Scrim,
+    val success: Color = VerdeAndroid.AccentSoft,
     val inverseSurface: Color = VerdeAndroid.Text,
+    val onInverse: Color = VerdeAndroid.Background,
     val inverseAccent: Color = VerdeAndroid.AccentDeep,
+    /** Letter color on the pastel app avatars. */
+    val onAvatar: Color = VerdeAndroid.Background,
+    val isLight: Boolean = false,
 )
 
 val LocalVigilantColors = staticCompositionLocalOf { VigilantColors() }

@@ -13,6 +13,10 @@ import com.vigilant.core.model.PermissionsStatus
 import com.vigilant.core.model.PrivilegeStatus
 import com.vigilant.core.model.UsageProfile
 import com.vigilant.core.model.UserSettings
+import com.vigilant.core.model.AppTheme
+import com.vigilant.core.update.UpdateRepository
+import com.vigilant.core.update.UpdateState
+import android.content.Intent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +34,7 @@ class SettingsViewModel @Inject constructor(
     private val repo: SettingsRepository,
     private val rules: RuleRepository,
     apps: AppRepository,
+    private val updates: UpdateRepository,
 ) : ViewModel() {
 
     val settings: StateFlow<UserSettings> = repo.settings
@@ -44,6 +49,15 @@ class SettingsViewModel @Inject constructor(
     val pickable: Flow<PagingData<InstalledApp>> = apps.launchable().cachedIn(viewModelScope)
 
     fun refreshPermissions() { _permissions.value = repo.permissions() }
+
+    val updateState: StateFlow<UpdateState> = updates.state
+    val currentVersion: String get() = updates.currentVersion
+
+    fun checkUpdate() = updates.check()
+    fun downloadUpdate() = updates.download()
+    fun installStep(): Intent? = updates.nextInstallStep()
+    fun setAutoUpdate(enabled: Boolean) = update { it.copy(autoUpdateCheck = enabled) }
+    fun setTheme(theme: AppTheme) = update { it.copy(theme = theme) }
 
     fun setProfile(profile: UsageProfile) = update { it.copy(profile = profile) }
     fun setLimit(limit: BackgroundLimit) = update { it.copy(backgroundLimit = limit) }

@@ -1,0 +1,47 @@
+name: Release
+
+# Push a tag like v1.3.0 → builds the signed APK and publishes a GitHub Release.
+# The app's "Procurar atualização" button reads the latest release from here.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Check tag matches versionName
+        run: |
+          VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          [ "v$VERSION" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME != versionName $VERSION"; exit 1; }
+
+      - name: Restore signing key
+        run: echo "${{ secrets.VIGILANT_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
+
+      - name: Test and build
+        env:
+          VIGILANT_KEYSTORE: ${{ runner.temp }}/release.jks
+          VIGILANT_STORE_PASSWORD: ${{ secrets.VIGILANT_STORE_PASSWORD }}
+          VIGILANT_KEY_ALIAS: ${{ secrets.VIGILANT_KEY_ALIAS }}
+          VIGILANT_KEY_PASSWORD: ${{ secrets.VIGILANT_KEY_PASSWORD }}
+        run: ./gradlew testDebugUnitTest :app:assembleRelease
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK="vigilant-${GITHUB_REF_NAME#v}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$APK"
+          gh release create "$GITHUB_REF_NAME" "$APK" --title "Vigilant ${GITHUB_REF_NAME#v}" --generate-notes

@@ -13,7 +13,9 @@ class DeactivateModeUseCase @Inject constructor(
 ) {
     suspend operator fun invoke(): Boolean {
         val mode = presets.activeMode() ?: return false
-        settings.update { mode.previousSettings }
+        val prev = mode.previousSettings
+        // Only the fields a preset can change are restored; theme or toggles changed meanwhile stay.
+        settings.update { it.copy(profile = prev.profile, backgroundLimit = prev.backgroundLimit, floatingMonitor = prev.floatingMonitor) }
         mode.previousDoNotDisturb?.let { focus.setDoNotDisturb(it) }
         presets.setActive(null)
         return true

@@ -13,3 +13,8 @@ build/
 
 # Roborazzi intermediate output
 /app/build/outputs/roborazzi
+
+# Release signing (never commit)
+keystore.properties
+*.jks
+*.keystore

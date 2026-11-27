@@ -7,7 +7,7 @@ dependencies {
     api(platform(libs.compose.bom))
     api(libs.compose.material3)
     api(libs.compose.foundation)
-    implementation(projects.core.model)
+    api(projects.core.model)
 }
 
 dependencies {
