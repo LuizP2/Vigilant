@@ -75,7 +75,7 @@ Requisitos: JDK 17+ e Android SDK 35.
 
 ## Publicar uma versão (atualização pelo app)
 
-O botão "Procurar atualização" lê `https://api.github.com/repos/<repo>/releases/latest` (padrão `LuizP2/Vigilant`; mude com `-Pvigilant.updateRepo=dono/repo`). O repositório precisa ser **público**, pois o app não carrega token.
+O botão "Procurar atualização" lê `https://api.github.com/repos/<repo>/releases/latest` (padrão `LuizP2/Vigilant`; mude com `-Pvigilant.updateRepo=dono/repo`). O repositório precisa ser **público**, pois o app não carrega token. As releases de um repositório privado não são visíveis para o app.
 
 Configuração única, em *Settings › Secrets and variables › Actions*:
 
@@ -86,7 +86,10 @@ Configuração única, em *Settings › Secrets and variables › Actions*:
 | `VIGILANT_KEY_ALIAS` | `vigilant` |
 | `VIGILANT_KEY_PASSWORD` | senha do keystore (a mesma) |
 
-Para lançar uma versão, suba `versionCode`/`versionName` em `app/build.gradle.kts` e crie a tag correspondente:
+Para lançar uma versão, suba `versionCode`/`versionName` em `app/build.gradle.kts` e então:
+
+- **pelo GitHub (inclusive no celular)**: *Actions › Release › Run workflow*, ou
+- **por tag**:
 
 ```bash
 git tag v1.3.0

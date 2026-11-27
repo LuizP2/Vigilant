@@ -1,8 +1,11 @@
 name: Release
 
-# Push a tag like v1.3.0 → builds the signed APK and publishes a GitHub Release.
+# Two ways to release (both build the signed APK and publish a GitHub Release):
+#  - Actions › Release › "Run workflow": releases the versionName currently on main
+#  - push a tag like v1.3.0
 # The app's "Procurar atualização" button reads the latest release from here.
 on:
+  workflow_dispatch:
   push:
     tags: ["v*"]
 
@@ -22,10 +25,20 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Check tag matches versionName
+      - name: Resolve version
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
-          [ "v$VERSION" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME != versionName $VERSION"; exit 1; }
+          TAG="v$VERSION"
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "$TAG" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME != versionName $VERSION"; exit 1
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::A release $TAG já existe. Suba versionCode/versionName antes de lançar."; exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
 
       - name: Restore signing key
         env:
@@ -49,6 +62,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          APK="vigilant-${GITHUB_REF_NAME#v}.apk"
+          APK="vigilant-$VERSION.apk"
           cp app/build/outputs/apk/release/app-release.apk "$APK"
-          gh release create "$GITHUB_REF_NAME" "$APK" --title "Vigilant ${GITHUB_REF_NAME#v}" --generate-notes
+          gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "Vigilant $VERSION" --generate-notes
