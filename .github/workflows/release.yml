@@ -28,7 +28,14 @@ jobs:
           [ "v$VERSION" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME != versionName $VERSION"; exit 1; }
 
       - name: Restore signing key
-        run: echo "${{ secrets.VIGILANT_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
+        env:
+          KEYSTORE_B64: ${{ secrets.VIGILANT_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::Secret VIGILANT_KEYSTORE_BASE64 ausente. Veja a seção 'Publicar uma versão' do README."
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
 
       - name: Test and build
         env:
