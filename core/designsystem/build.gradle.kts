@@ -9,3 +9,7 @@ dependencies {
     api(libs.compose.foundation)
     implementation(projects.core.model)
 }
+
+dependencies {
+    implementation(libs.paging.compose)
+}

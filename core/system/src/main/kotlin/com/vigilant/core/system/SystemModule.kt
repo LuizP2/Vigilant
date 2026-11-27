@@ -7,6 +7,10 @@ import com.vigilant.core.system.apps.AppResourceSource
 import com.vigilant.core.system.apps.PackageSource
 import com.vigilant.core.system.apps.UsageSource
 import com.vigilant.core.system.control.AndroidPermissionSource
+import com.vigilant.core.system.control.AndroidAppLauncher
+import com.vigilant.core.system.control.AndroidFocusController
+import com.vigilant.core.system.control.AppLauncher
+import com.vigilant.core.system.control.FocusController
 import com.vigilant.core.system.control.AndroidProcessController
 import com.vigilant.core.system.control.PermissionSource
 import com.vigilant.core.system.control.PrivilegedController
@@ -29,4 +33,6 @@ internal abstract class SystemModule {
     @Binds abstract fun process(impl: AndroidProcessController): ProcessController
     @Binds abstract fun privileged(impl: UnavailablePrivilegedController): PrivilegedController
     @Binds abstract fun permissions(impl: AndroidPermissionSource): PermissionSource
+    @Binds abstract fun focus(impl: AndroidFocusController): FocusController
+    @Binds abstract fun launcher(impl: AndroidAppLauncher): AppLauncher
 }

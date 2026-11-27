@@ -2,14 +2,16 @@
 
 App Android nativo (Kotlin + Jetpack Compose) para **monitorar e controlar recursos do aparelho**: CPU, RAM, temperatura, armazenamento e bateria, além dos apps em execução e dos que iniciam sozinhos. A interface segue a paleta **Verde Android** do design.
 
-| Processos | Detalhes | Inicialização | Ajustes |
-|---|---|---|---|
-| ![](app/screenshots/processes.png) | ![](app/screenshots/details.png) | ![](app/screenshots/startup.png) | ![](app/screenshots/settings.png) |
+| Processos | Modos | Editor de modo | Detalhes | Inicialização | Ajustes |
+|---|---|---|---|---|---|
+| ![](app/screenshots/processes.png) | ![](app/screenshots/presets.png) | ![](app/screenshots/preset-editor.png) | ![](app/screenshots/details.png) | ![](app/screenshots/startup.png) | ![](app/screenshots/settings.png) |
 
 ## Funcionalidades
 
 - **Painel ao vivo**: CPU (%, gráfico dos últimos 60 s, núcleos/frequência), RAM, armazenamento, bateria (consumo %/h) e temperatura (zona térmica da CPU, ou da bateria como fallback).
 - **Processos**: apps em primeiro/segundo plano e do sistema, filtros, ordenação (recente / uso hoje), encerrar com **Desfazer de verdade** (a ação espera 4 s antes de ir ao sistema). Apps do sistema e exceções ficam protegidos.
+- **Modos (presets)**: Jogo, Foto, Foco e Bateria prontos, além de modos criados pelo usuário. Cada modo pode encerrar apps em segundo plano parados há X min (com uma lista de apps para manter abertos), ligar/desligar o Não perturbe e o monitor flutuante, mudar o limite de apps em cache e o perfil, e abrir um app ou a câmera ao aplicar. Ao ativar, os ajustes atuais são salvos, e "Desativar" restaura tudo. Os primeiros modos também aparecem como **atalhos no ícone do app** (pressione e segure).
+- **Limpeza rápida**: encerra de uma vez os apps fora do sistema parados em segundo plano há mais de 0/10/30/60 min e mostra quanta RAM voltou.
 - **Detalhes do app**: uso hoje, rede na última hora, armazenamento e cache, histórico (CPU/RAM do aparelho nos últimos 15 min, uso do app em 7 dias), serviços declarados, UID/versão/SDK, "Restringir segundo plano" e "Nunca encerrar".
 - **Inicialização**: apps com receivers de boot e gatilhos de despertar (rede, carregador, desbloqueio…), impacto estimado e desativação em lote dos de alto impacto.
 - **Ajustes**: perfil (Economia/Equilíbrio/Desempenho define a frequência de amostragem), encerrar ao bloquear a tela, limpeza semanal, monitor flutuante, resumo diário, limite de apps em segundo plano, alerta de CPU alta e lista "nunca encerrar".
@@ -44,9 +46,10 @@ graph TD
 | `core:database` | Room: snapshot de processos, regras por app, inicialização, histórico de métricas |
 | `core:datastore` | Preferências do usuário + **cache de início** |
 | `core:data` | Repositórios (interfaces + implementações), configuração única de Paging |
-| `core:domain` | Casos de uso: `KillAppUseCase`, `EnforcePoliciesUseCase`, `DisableHighImpactStartupUseCase` |
+| `core:domain` | Casos de uso: `KillAppUseCase`, `EnforcePoliciesUseCase`, `DisableHighImpactStartupUseCase`, `QuickCleanUseCase`, `ApplyPresetUseCase`, `DeactivateModeUseCase` |
 | `core:designsystem` | Tema Verde Android, ícones, componentes reutilizáveis (cards, switch, gráficos, sheets…) |
 | `core:monitor` | Serviço em primeiro plano, workers (WorkManager), boot receiver, monitor flutuante, notificações |
+| `feature:presets` | Modos, limpeza rápida e editor de modo |
 | `feature:*` | Telas Compose + ViewModels (Hilt), cada uma com sua rota type-safe |
 
 ### Desempenho e dados
@@ -54,6 +57,7 @@ graph TD
 - **Cache de início**: o último snapshot e o histórico de CPU ficam salvos (DataStore + memória), e a lista de processos sai de uma tabela Room. Assim o primeiro frame já mostra dados reais, antes da primeira leitura ao vivo. Inclui splash screen e `profileinstaller`.
 - **Sem consultas sem paginação**: todas as listas usam **Paging 3**: Room `PagingSource` para processos, inicialização e exceções, e `ListPagingSource` para APIs sem paginação nativa (PackageManager). O histórico é limitado por janela de tempo e `LIMIT` no SQL.
 - **Sem N+1**: as regras por app vêm por `LEFT JOIN` na mesma consulta da página. Os rótulos dos apps saem de uma única varredura do PackageManager (`describe`), e escritas em lote usam um `SELECT … IN` + um `UPSERT` em transação. Os dados de detalhes são carregados em paralelo.
+- O banco tem migrações versionadas (v1→v2 testada com `MigrationTestHelper`), então atualizar o app não apaga regras nem modos.
 - Um único fluxo de amostragem compartilhado (`shareIn` + `WhileSubscribed`) que para quando nenhuma tela observa. O histórico é podado a cada 24 h.
 
 ## Build

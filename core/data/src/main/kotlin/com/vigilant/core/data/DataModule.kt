@@ -4,6 +4,8 @@ import com.vigilant.core.data.repository.AppRepository
 import com.vigilant.core.data.repository.DefaultAppRepository
 import com.vigilant.core.data.repository.DefaultMetricsRepository
 import com.vigilant.core.data.repository.DefaultProcessRepository
+import com.vigilant.core.data.repository.DefaultPresetRepository
+import com.vigilant.core.data.repository.PresetRepository
 import com.vigilant.core.data.repository.DefaultRuleRepository
 import com.vigilant.core.data.repository.DefaultSettingsRepository
 import com.vigilant.core.data.repository.DefaultStartupRepository
@@ -26,4 +28,5 @@ internal abstract class DataModule {
     @Binds abstract fun startup(impl: DefaultStartupRepository): StartupRepository
     @Binds abstract fun apps(impl: DefaultAppRepository): AppRepository
     @Binds abstract fun settings(impl: DefaultSettingsRepository): SettingsRepository
+    @Binds abstract fun presets(impl: DefaultPresetRepository): PresetRepository
 }

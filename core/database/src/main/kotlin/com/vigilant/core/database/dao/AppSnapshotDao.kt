@@ -68,6 +68,26 @@ interface AppSnapshotDao {
     )
     suspend fun killableBackground(): List<String>
 
+    /** Non-system, unprotected background apps idle since before [idleBeforeMs], minus [exclude]. */
+    @Query(
+        """
+        SELECT s.package_name FROM app_snapshot s
+        LEFT JOIN app_rule r ON r.package_name = s.package_name
+        WHERE s.kind = 'BACKGROUND' AND COALESCE(r.never_kill, 0) = 0
+          AND s.last_used_at < :idleBeforeMs AND s.package_name NOT IN (:exclude)
+        """,
+    )
+    suspend fun idleBackground(idleBeforeMs: Long, exclude: List<String>): List<String>
+
+    @Query(
+        """
+        SELECT COUNT(*) FROM app_snapshot s
+        LEFT JOIN app_rule r ON r.package_name = s.package_name
+        WHERE s.kind = 'BACKGROUND' AND COALESCE(r.never_kill, 0) = 0 AND s.last_used_at < :idleBeforeMs
+        """,
+    )
+    fun countIdleBackground(idleBeforeMs: Long): Flow<Int>
+
     @Upsert suspend fun upsert(items: List<AppSnapshotEntity>)
 
     @Query("DELETE FROM app_snapshot WHERE refreshed_at < :refreshedAt")

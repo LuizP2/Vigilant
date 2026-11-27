@@ -43,6 +43,10 @@ import com.vigilant.feature.details.detailsScreen
 import com.vigilant.feature.details.navigateToDetails
 import com.vigilant.feature.processes.ProcessesDestination
 import com.vigilant.feature.processes.processesScreen
+import com.vigilant.feature.presets.PresetsDestination
+import com.vigilant.feature.presets.navigateToPresetEditor
+import com.vigilant.feature.presets.presetEditorScreen
+import com.vigilant.feature.presets.presetsScreen
 import com.vigilant.feature.settings.SettingsDestination
 import com.vigilant.feature.settings.settingsScreen
 import com.vigilant.feature.startup.StartupDestination
@@ -51,6 +55,7 @@ import kotlin.reflect.KClass
 
 enum class TopLevelDestination(val route: Any, val routeClass: KClass<*>, val label: String, val icon: ImageVector) {
     PROCESSES(ProcessesDestination, ProcessesDestination::class, "Processos", VigilantIcons.Pulse),
+    PRESETS(PresetsDestination, PresetsDestination::class, "Modos", VigilantIcons.Modes),
     STARTUP(StartupDestination, StartupDestination::class, "Inicialização", VigilantIcons.Startup),
     SETTINGS(SettingsDestination, SettingsDestination::class, "Ajustes", VigilantIcons.Sliders),
 }
@@ -71,6 +76,8 @@ fun VigilantApp(navController: NavHostController = rememberNavController()) {
             NavHost(navController, startDestination = ProcessesDestination) {
                 processesScreen(onOpenDetails = navController::navigateToDetails)
                 detailsScreen(onBack = navController::popBackStack)
+                presetsScreen(onEdit = navController::navigateToPresetEditor)
+                presetEditorScreen(onDone = navController::popBackStack)
                 startupScreen()
                 settingsScreen()
             }

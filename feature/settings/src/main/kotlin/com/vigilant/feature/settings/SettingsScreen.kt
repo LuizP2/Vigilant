@@ -6,14 +6,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -28,7 +26,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -38,10 +35,8 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
-import androidx.paging.compose.itemKey
 import com.vigilant.core.common.SystemIntents
-import com.vigilant.core.designsystem.component.AppAvatar
-import com.vigilant.core.designsystem.component.ButtonTone
+import com.vigilant.core.designsystem.component.AppPickerSheet
 import com.vigilant.core.designsystem.component.DashedAddChip
 import com.vigilant.core.designsystem.component.RadioCard
 import com.vigilant.core.designsystem.component.RemovableChip
@@ -109,10 +104,12 @@ fun SettingsRoute(viewModel: SettingsViewModel = hiltViewModel()) {
         onUsageAccess = { context.startActivity(SystemIntents.usageAccess()) },
         onNotifications = requestNotifications,
         onOverlay = { context.startActivity(SystemIntents.overlay(context.packageName)) },
+        onDoNotDisturb = { context.startActivity(SystemIntents.doNotDisturbAccess()) },
     )
 
     if (picker) {
-        AppPicker(
+        AppPickerSheet(
+            title = "Adicionar às exceções",
             apps = viewModel.pickable.collectAsLazyPagingItems(),
             onPick = { viewModel.addException(it); picker = false },
             onDismiss = { picker = false },
@@ -137,6 +134,7 @@ fun SettingsScreen(
     onUsageAccess: () -> Unit,
     onNotifications: () -> Unit,
     onOverlay: () -> Unit,
+    onDoNotDisturb: () -> Unit = {},
 ) {
     val c = Vigilant.colors
     LazyColumn(
@@ -239,6 +237,8 @@ fun SettingsScreen(
                     RowDivider()
                     PermissionRow("Sobrepor a outros apps", "Necessário para o monitor flutuante", permissions.overlay, onOverlay)
                     RowDivider()
+                    PermissionRow("Não perturbe", "Usado pelos modos Jogo, Foto e Foco", permissions.doNotDisturb, onDoNotDisturb)
+                    RowDivider()
                     PermissionRow(
                         "Shizuku (ADB)",
                         "Necessário para parar serviços individuais · integração ainda não incluída",
@@ -275,28 +275,5 @@ private fun PermissionRow(title: String, hint: String, granted: Boolean, onGrant
         },
     ) {
         if (!granted && onGrant != null) VigilantButton("Conceder", onGrant, height = 36.dp)
-    }
-}
-
-@Composable
-private fun AppPicker(apps: LazyPagingItems<InstalledApp>, onPick: (InstalledApp) -> Unit, onDismiss: () -> Unit) {
-    val c = Vigilant.colors
-    VigilantBottomSheet(onDismiss = onDismiss) {
-        Text("Adicionar às exceções", style = MaterialTheme.typography.titleLarge, color = c.text)
-        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 480.dp)) {
-            items(count = apps.itemCount, key = apps.itemKey { it.packageName }) { i ->
-                apps[i]?.let { app ->
-                    Row(
-                        Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(app) }.padding(vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        AppAvatar(app.label, app.packageName, size = 36.dp)
-                        Text(app.label, style = MaterialTheme.typography.bodyLarge, color = c.text)
-                    }
-                }
-            }
-        }
-        VigilantButton("Fechar", onDismiss, tone = ButtonTone.Outline, modifier = Modifier.fillMaxWidth())
     }
 }

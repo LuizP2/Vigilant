@@ -37,6 +37,7 @@ data class PermissionsStatus(
     val notifications: Boolean,
     val overlay: Boolean,
     val privileged: PrivilegeStatus,
+    val doNotDisturb: Boolean = false,
 )
 
 enum class KillMode { FORCE_STOP, SERVICES_ONLY }

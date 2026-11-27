@@ -53,6 +53,8 @@ class KillAppUseCaseTest {
         override suspend fun refresh() = Unit
         override suspend fun markKilled(packageName: String) { marked += packageName }
         override suspend fun killableBackground(keep: Int) = emptyList<String>()
+        override suspend fun idleBackground(idleMinutes: Int, exclude: Collection<String>) = emptyList<String>()
+        override fun countIdleBackground(idleMinutes: Int): Flow<Int> = emptyFlow()
     }
     private val packages = object : PackageSource {
         override suspend fun describe(packageNames: Collection<String>) = emptyMap<String, InstalledApp>()

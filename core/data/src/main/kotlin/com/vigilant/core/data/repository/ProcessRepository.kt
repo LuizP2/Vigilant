@@ -31,6 +31,9 @@ interface ProcessRepository {
     /** Hides [packageName] from the list until it is used again. */
     suspend fun markKilled(packageName: String)
     suspend fun killableBackground(keep: Int = 0): List<String>
+    /** Background, non-system, unprotected apps idle for at least [idleMinutes], minus [exclude]. */
+    suspend fun idleBackground(idleMinutes: Int, exclude: Collection<String> = emptyList()): List<String>
+    fun countIdleBackground(idleMinutes: Int): Flow<Int>
 }
 
 @Singleton
@@ -90,6 +93,14 @@ internal class DefaultProcessRepository @Inject constructor(
 
     override suspend fun killableBackground(keep: Int): List<String> =
         if (keep <= 0) dao.killableBackground() else dao.killableBackgroundBeyond(keep)
+
+    override suspend fun idleBackground(idleMinutes: Int, exclude: Collection<String>): List<String> =
+        dao.idleBackground(idleBefore(idleMinutes), exclude.toList())
+
+    override fun countIdleBackground(idleMinutes: Int): Flow<Int> = dao.countIdleBackground(idleBefore(idleMinutes))
+
+    /** 0 min = everything in background, including apps left a second ago. */
+    private fun idleBefore(idleMinutes: Int) = clock.nowMs() - idleMinutes * 60_000L + if (idleMinutes == 0) 1 else 0
 
     private companion object {
         const val RECENT_WINDOW_MS = 6 * 60 * 60_000L

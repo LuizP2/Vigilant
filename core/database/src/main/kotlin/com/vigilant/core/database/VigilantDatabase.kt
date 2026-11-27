@@ -12,6 +12,9 @@ import com.vigilant.core.database.entity.AppRuleEntity
 import com.vigilant.core.database.entity.AppSnapshotEntity
 import com.vigilant.core.database.entity.MetricSampleEntity
 import com.vigilant.core.database.entity.StartupEntryEntity
+import com.vigilant.core.database.entity.PresetEntity
+import com.vigilant.core.database.entity.PresetKeepAppEntity
+import com.vigilant.core.database.dao.PresetDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -20,8 +23,11 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 @Database(
-    entities = [AppSnapshotEntity::class, AppRuleEntity::class, StartupEntryEntity::class, MetricSampleEntity::class],
-    version = 1,
+    entities = [
+        AppSnapshotEntity::class, AppRuleEntity::class, StartupEntryEntity::class, MetricSampleEntity::class,
+        PresetEntity::class, PresetKeepAppEntity::class,
+    ],
+    version = 2,
     exportSchema = true,
 )
 abstract class VigilantDatabase : RoomDatabase() {
@@ -29,6 +35,7 @@ abstract class VigilantDatabase : RoomDatabase() {
     abstract fun appRuleDao(): AppRuleDao
     abstract fun startupDao(): StartupDao
     abstract fun metricSampleDao(): MetricSampleDao
+    abstract fun presetDao(): PresetDao
 }
 
 @Module
@@ -37,6 +44,7 @@ object DatabaseModule {
     @Provides @Singleton
     fun database(@ApplicationContext context: Context): VigilantDatabase =
         Room.databaseBuilder(context, VigilantDatabase::class.java, "vigilant.db")
+            .addMigrations(Migrations.MIGRATION_1_2)
             .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
             .build()
 
@@ -44,4 +52,5 @@ object DatabaseModule {
     @Provides fun appRuleDao(db: VigilantDatabase) = db.appRuleDao()
     @Provides fun startupDao(db: VigilantDatabase) = db.startupDao()
     @Provides fun metricSampleDao(db: VigilantDatabase) = db.metricSampleDao()
+    @Provides fun presetDao(db: VigilantDatabase) = db.presetDao()
 }

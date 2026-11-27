@@ -42,6 +42,15 @@ import com.vigilant.feature.processes.ProcessesScreen
 import com.vigilant.feature.processes.ProcessesUiState
 import com.vigilant.feature.processes.Toast
 import com.vigilant.feature.settings.SettingsScreen
+import com.vigilant.feature.presets.EditorState
+import com.vigilant.feature.presets.PresetEditorScreen
+import com.vigilant.feature.presets.PresetsScreen
+import com.vigilant.feature.presets.PresetsUiState
+import com.vigilant.core.model.ActiveMode
+import com.vigilant.core.model.DefaultPresets
+import com.vigilant.core.model.LaunchTarget
+import com.vigilant.core.model.Preset
+import com.vigilant.core.model.PresetIcon
 import com.vigilant.feature.startup.StartupScreen
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Rule
@@ -153,6 +162,32 @@ class ScreenshotTest {
             exceptions = exceptions,
             onProfile = {}, onAutomation = { _, _ -> }, onLimit = {}, onCpuStep = {}, onRemoveException = {},
             onAddException = {}, onUsageAccess = {}, onNotifications = {}, onOverlay = {},
+        )
+    }
+
+    @Test fun presets() = shot("presets") {
+        val list = DefaultPresets.All.mapIndexed { i, p -> p.copy(id = i + 1L) } +
+            Preset(id = 9, name = "Treino", icon = PresetIcon.MUSIC, idleMinutes = 10, keepApps = listOf(InstalledApp("sp", "Spotify", false)), launch = LaunchTarget.App("mf", "Mi Fitness"))
+        PresetsScreen(
+            state = PresetsUiState(idleMinutes = 10),
+            active = ActiveMode(1, "Jogo", UserSettings(), null),
+            eligible = 7,
+            presets = flowOf(PagingData.from(list)).collectAsLazyPagingItems(),
+            onIdle = {}, onClean = {}, onApply = {}, onDeactivate = {}, onEdit = {}, onDismissMessage = {},
+        )
+    }
+
+    @Test fun presetEditor() = shot("preset-editor") {
+        PresetEditorScreen(
+            state = EditorState(
+                draft = Preset(
+                    id = 9, name = "Treino", icon = PresetIcon.MUSIC, idleMinutes = 10, doNotDisturb = true,
+                    keepApps = listOf(InstalledApp("sp", "Spotify", false), InstalledApp("wa", "WhatsApp", false)),
+                    launch = LaunchTarget.App("mf", "Mi Fitness"),
+                ),
+                loading = false, isNew = false,
+            ),
+            onBack = {}, onEdit = {}, onRemoveKeep = {}, onAddKeep = {}, onPickLaunchApp = {}, onSave = {}, onDelete = {},
         )
     }
 }

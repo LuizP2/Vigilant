@@ -10,8 +10,8 @@ android {
     namespace = "com.vigilant.app"
     defaultConfig {
         applicationId = "com.vigilant"
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
     }
     buildTypes {
         release {
@@ -34,6 +34,7 @@ dependencies {
     implementation(projects.feature.details)
     implementation(projects.feature.startup)
     implementation(projects.feature.settings)
+    implementation(projects.feature.presets)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

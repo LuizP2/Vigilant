@@ -21,6 +21,7 @@ internal class AndroidPermissionSource @Inject constructor(
     @ApplicationContext private val context: Context,
     private val usage: UsageSource,
     private val privileged: PrivilegedController,
+    private val focus: FocusController,
 ) : PermissionSource {
     override fun status() = PermissionsStatus(
         usageAccess = usage.hasAccess(),
@@ -28,6 +29,7 @@ internal class AndroidPermissionSource @Inject constructor(
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED,
         overlay = Settings.canDrawOverlays(context),
         privileged = privileged.status(),
+        doNotDisturb = focus.hasAccess(),
     )
 }
 
