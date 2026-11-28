@@ -1,8 +1,8 @@
 # Vigilant
 
-**Monitor e controle de recursos para Android**, nativo em Kotlin + Jetpack Compose.
-CPU, RAM, temperatura, armazenamento e bateria ao vivo; apps em segundo plano; inicialização automática;
-modos de otimização; análise do armazenamento por pasta e, com o [Shizuku](https://github.com/RikkaApps/Shizuku), controles de nível ADB sem root.
+Um app Android para ver e controlar o que está consumindo o celular, feito em Kotlin com Jetpack Compose.
+Ele mostra CPU, RAM, temperatura, armazenamento e bateria em tempo real, lista os apps em segundo plano e os que
+iniciam sozinhos, tem modos de otimização, mede o espaço de cada pasta e, com o [Shizuku](https://github.com/RikkaApps/Shizuku), libera controles de nível ADB sem precisar de root.
 
 [![CI](https://github.com/LuizP2/Vigilant/actions/workflows/ci.yml/badge.svg)](https://github.com/LuizP2/Vigilant/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/LuizP2/Vigilant)](https://github.com/LuizP2/Vigilant/releases/latest)
@@ -17,90 +17,114 @@ modos de otimização; análise do armazenamento por pasta e, com o [Shizuku](ht
 |---|---|---|---|---|
 | ![](app/screenshots/startup.png) | ![](app/screenshots/settings.png) | ![](app/screenshots/preset-editor.png) | ![](app/screenshots/theme-claro.png) | ![](app/screenshots/theme-roxo.png) |
 
-## Instalar
+## Como instalar
 
 1. Baixe o `vigilant-x.y.z.apk` da [última release](https://github.com/LuizP2/Vigilant/releases/latest).
-2. Abra o arquivo no celular e permita "instalar apps desconhecidos" se o Android pedir.
-3. Na primeira abertura, conceda **Acesso ao uso** (banner na tela Processos).
+2. Abra o arquivo no celular. Se o Android pedir, permita instalar apps desconhecidos.
+3. Na primeira vez que abrir, conceda o Acesso ao uso (aparece um aviso na tela Processos).
 
-Depois disso, novas versões chegam pelo próprio app: **Ajustes › Atualizações › Procurar atualização**
-(ou pela checagem diária automática, com notificação).
+Depois disso não precisa voltar aqui: as versões novas chegam pelo próprio app, em Ajustes › Atualizações › Procurar atualização.
+Ele também confere uma vez por dia e avisa por notificação.
 
-## Funcionalidades
+## O que ele faz
 
 ### Processos
-- Painel ao vivo: CPU (%, gráfico de 60 s, núcleos/frequência), RAM, armazenamento, bateria (consumo %/h) e temperatura.
-- Apps em primeiro/segundo plano e do sistema, com filtros e ordenação.
-- Encerrar app com **Desfazer de verdade**: a ação só vai ao sistema depois de 4 s.
-- Apps do sistema e a lista "Nunca encerrar" ficam protegidos.
+
+O painel mostra ao vivo CPU (porcentagem, gráfico dos últimos 60 s, núcleos e frequência), RAM, armazenamento,
+bateria (consumo em %/h) e temperatura. Embaixo ficam os apps em primeiro plano, em segundo plano e do sistema, com filtros e ordenação.
+
+Quando você encerra um app, o Desfazer funciona de verdade: o comando só vai para o sistema depois de 4 s.
+Apps do sistema e os que estão na lista "Nunca encerrar" ficam protegidos.
 
 ### Modos
-- Prontos: **Jogo**, **Foto**, **Foco** e **Bateria**. Também dá para criar os seus.
-- Cada modo pode:
-  - limpar apps parados há X min, com uma lista para manter abertos;
-  - ligar/desligar o Não perturbe e o monitor flutuante;
-  - limitar apps em cache e mudar o perfil;
-  - abrir um app ou a câmera ao aplicar.
-- **Ativação automática por app**: cada modo tem seus apps de ativação (ex.: Free Fire liga o Jogo). Abrir o app aplica o modo na hora; sair dele restaura tudo em 10 s. Ir de um app de ativação para outro troca de modo. Modos ligados à mão nunca são tocados. Há um interruptor geral na tela Modos.
-- **Boosters** por modo, desfeitos ao sair: pausar a sincronização de contas (Gmail, Drive, backups) e animações rápidas ou desligadas (Shizuku).
-- Ativar salva seus ajustes; **Desativar restaura**.
-- Atalhos no ícone do app (pressione e segure).
-- **Limpeza rápida**: encerra apps fora do sistema parados há mais de 0/10/30/60 min e mostra a RAM liberada.
+
+Vêm quatro prontos (Jogo, Foto, Foco e Bateria) e dá para criar outros. Cada modo pode:
+- limpar apps parados há X minutos, com uma lista dos que devem continuar abertos;
+- ligar ou desligar o Não perturbe e o monitor flutuante;
+- limitar os apps em cache e trocar o perfil;
+- abrir um app ou a câmera quando é aplicado.
+
+Cada modo também pode ter apps de ativação. Eu uso o Free Fire para ligar o Jogo, por exemplo: quando abro o jogo
+o modo entra na hora, e quando saio tudo volta ao normal em 10 s. Pular de um app de ativação para outro só troca de modo.
+Se você ligou um modo na mão, a ativação automática não mexe nele. Tem um interruptor geral na tela Modos para desligar tudo isso.
+
+Os modos ainda têm boosters, que são desfeitos quando o modo sai: pausar a sincronização de contas (Gmail, Drive, backups)
+e deixar as animações mais rápidas ou desligadas (essa precisa do Shizuku).
+
+Ao ativar um modo, o app guarda seus ajustes atuais, e ao desativar ele os devolve. Os modos também aparecem como
+atalho quando você segura o ícone do app.
+
+A limpeza rápida encerra os apps que não são do sistema e estão parados há mais de 0, 10, 30 ou 60 minutos, e mostra quanta RAM liberou.
 
 ### Espaço
-- Varre o armazenamento interno e lista **as pastas da mais pesada para a mais leve**, cada uma com o total de tudo que tem dentro.
-- Toque para descer nas subpastas: cada nível mostra tamanho, % da pasta-mãe e data de modificação.
-- Aba **Maiores arquivos**. Selo **Antigo** em arquivos de 1 GB+ parados há mais de 1 ano.
-- O índice fica salvo: a navegação é instantânea e o último resultado aparece na hora.
+
+O app varre o armazenamento interno e lista as pastas da mais pesada para a mais leve, cada uma com o total do que tem dentro.
+Tocando numa pasta você desce para as subpastas, e cada nível mostra o tamanho, a porcentagem da pasta de cima e a data de modificação.
+
+Tem também uma aba com os maiores arquivos, e os de 1 GB ou mais que ninguém mexe há mais de um ano ganham o selo "Antigo".
+O índice fica salvo, então navegar é instantâneo e o último resultado já aparece quando você abre a tela.
 
 ### Inicialização
-- Apps que ligam com o aparelho ou "despertam sozinhos" (rede, carregador, desbloqueio…).
-- Impacto estimado de cada um e desativação em lote dos de alto impacto.
+
+Lista os apps que ligam junto com o aparelho ou acordam sozinhos (quando muda a rede, quando conecta o carregador,
+quando desbloqueia...). Cada um tem um impacto estimado, e dá para desativar de uma vez os de impacto alto.
 
 ### Ajustes
-- **7 temas** das paletas do design: Verde Android, Azul, Roxo neon, Ciano tech, Âmbar, Magenta synthwave e Claro.
-- **Alerta de superaquecimento a 70 °C**: notificação única (rearma abaixo de 65 °C), e o monitor flutuante fica vermelho enquanto estiver quente.
-- Automações: encerrar ao bloquear, limpeza semanal, monitor flutuante, resumo diário, limite de apps em cache, alerta de CPU alta.
-- **Monitor flutuante personalizável**: escolha uma a uma o que ele mostra (CPU, RAM, temperatura, bateria e **FPS da tela**) e em qual das 8 posições da tela ele fica (cantos, centro de cima/baixo e laterais), com prévia ao vivo.
-- Atualização dentro do app.
 
-### Com Shizuku (ADB, sem root)
-Instale e inicie o Shizuku (pela "Depuração sem fio") e autorize o Vigilant em **Ajustes › Permissões**. Nunca usou o Shizuku? O botão **ⓘ** ao lado dele abre um guia passo a passo: o que é, como ativar sem computador e por que é seguro. Isso libera:
-- **CPU % e RAM de cada app**, com ordenação por CPU e por RAM;
-- **parada forçada real** e **parar um serviço específico**;
-- **restrição de segundo plano aplicada pelo próprio Android** (`appops RUN_ANY_IN_BACKGROUND`), em vez de encerrar o app repetidamente;
-- **economia profunda (Doze) ao bloquear** a tela;
-- **congelar apps em cache** e **velocidade das animações**.
+São 7 temas, tirados das paletas do design: Verde Android, Azul, Roxo neon, Ciano tech, Âmbar, Magenta synthwave e Claro.
 
-Sem o Shizuku, tudo continua funcionando com os recursos sem privilégio.
+Se o aparelho passar de 70 °C, chega uma notificação (só uma; ela volta a valer quando a temperatura cai abaixo de 65 °C)
+e o monitor flutuante fica vermelho enquanto estiver quente.
+
+As automações incluem encerrar apps ao bloquear a tela, limpeza semanal, monitor flutuante, resumo diário,
+limite de apps em cache e alerta de CPU alta.
+
+No monitor flutuante você escolhe o que aparece (CPU, RAM, temperatura, bateria e FPS da tela) e em qual das 8 posições
+ele fica: cantos, centro de cima, centro de baixo e laterais. A prévia atualiza enquanto você mexe.
+
+A atualização também é feita por aqui, sem sair do app.
+
+### Com o Shizuku (ADB, sem root)
+
+Instale e inicie o Shizuku pela Depuração sem fio e autorize o Vigilant em Ajustes › Permissões. Se você nunca usou o Shizuku,
+o botão ⓘ do lado dele abre um guia: o que ele é, como ativar sem computador e por que é seguro.
+
+Com ele ligado, o app passa a mostrar CPU e RAM de cada app (e ordenar por isso), faz parada forçada de verdade e para
+um serviço específico. Em vez de ficar encerrando um app toda hora, ele pede para o próprio Android restringir o segundo plano
+(`appops RUN_ANY_IN_BACKGROUND`). Também dá para entrar na economia profunda (Doze) ao bloquear a tela, congelar os apps
+em cache e mudar a velocidade das animações.
+
+Sem o Shizuku o resto continua funcionando normalmente, só com o que um app comum pode fazer.
 
 ## Permissões e privacidade
 
-O Vigilant **não tem servidor, conta, anúncios nem analytics**. Nada sai do aparelho.
-A única conexão de rede é a consulta de releases públicas no GitHub, para atualizações.
+O Vigilant não tem servidor, conta, anúncio nem analytics, e nada sai do celular.
+A única conexão de rede é para consultar as releases públicas aqui no GitHub e ver se tem atualização.
 
 | Permissão | Para quê |
 |---|---|
 | Acesso ao uso | Listar os apps em execução e o tempo de uso de cada um |
-| Acesso a todos os arquivos | Medir o tamanho das pastas. **Só nomes, tamanhos e datas são lidos, nunca o conteúdo** |
+| Acesso a todos os arquivos | Medir o tamanho das pastas. O app lê só nomes, tamanhos e datas, nunca o conteúdo |
 | Sobrepor a outros apps | Monitor flutuante |
 | Não perturbe | Modos Jogo, Foto e Foco |
 | Notificações | Alertas de CPU, resumo diário e aviso de atualização |
 | Ver todos os apps | Lista de processos e receivers de inicialização |
 | Encerrar processos em segundo plano | Encerrar apps sem o Shizuku |
-| Instalar apps | Instalar a atualização baixada (sempre com sua confirmação) |
-| Serviço em primeiro plano | Monitor contínuo, só quando uma automação precisa dele |
+| Instalar apps | Instalar a atualização baixada (sempre pedindo sua confirmação) |
+| Serviço em primeiro plano | Monitor contínuo, só quando alguma automação precisa |
 
 ### Limites do Android
-- Sem o Shizuku, o Android não expõe CPU/RAM de outros apps nem permite parada forçada. A lista mostra o tempo de uso.
-- `Android/data` e `Android/obb` são bloqueados para qualquer app desde o Android 11; a aba Espaço avisa quantas pastas não pôde ler.
-- O FPS do monitor é a taxa que a tela entrega (`Choreographer`); o FPS interno de um jogo não é exposto.
-- Bloquear a inicialização de outro app exige root. O Vigilant encerra o app logo após o boot.
+
+Algumas coisas o Android simplesmente não deixa:
+- Sem o Shizuku, ele não informa CPU e RAM de outros apps nem permite parada forçada. Nesse caso a lista mostra o tempo de uso.
+- Desde o Android 11, `Android/data` e `Android/obb` são bloqueados para qualquer app. A aba Espaço avisa quantas pastas ficaram de fora.
+- O FPS do monitor é o que a tela entrega (`Choreographer`). O FPS interno de um jogo não fica disponível.
+- Impedir outro app de iniciar com o aparelho exige root. O que o Vigilant faz é encerrar o app logo depois do boot.
 
 ## Arquitetura
 
-Projeto multi-módulo com convention plugins (`build-logic/`) e version catalog (`gradle/libs.versions.toml`).
-Hilt, Room + Paging 3, DataStore, WorkManager, Navigation type-safe e Compose Material 3, sobre AGP 9 / Gradle 9 / Kotlin 2.4.
+O projeto é dividido em vários módulos, com convention plugins (`build-logic/`) e version catalog (`gradle/libs.versions.toml`).
+Uso Hilt, Room com Paging 3, DataStore, WorkManager, Navigation type-safe e Compose Material 3, em cima de AGP 9, Gradle 9 e Kotlin 2.4.
 
 ```mermaid
 graph TD
@@ -113,36 +137,39 @@ graph TD
   core:system & core:database & core:datastore & core:designsystem --> core:model
 ```
 
-| Módulo | Responsabilidade |
+| Módulo | O que tem |
 |---|---|
 | `core:model` | Modelos de domínio em Kotlin puro |
 | `core:common` | Dispatchers, `Clock`, formatação pt-BR, intents de sistema |
-| `core:system` | **Portas** e adaptadores Android: métricas, UsageStats, PackageManager, armazenamento, controle de processos, shell privilegiado (Shizuku) |
+| `core:system` | Portas e adaptadores Android: métricas, UsageStats, PackageManager, armazenamento, controle de processos, shell privilegiado (Shizuku) |
 | `core:database` | Room: processos, regras, inicialização, histórico, modos e índice do armazenamento (migrações versionadas e testadas) |
-| `core:datastore` | Preferências + cache de início |
+| `core:datastore` | Preferências e cache de início |
 | `core:data` | Repositórios e paginação |
 | `core:domain` | Casos de uso (encerrar, políticas, modos, limpeza, restrição, ajustes do sistema) |
 | `core:designsystem` | Temas, ícones e componentes reutilizáveis |
 | `core:update` | Releases do GitHub, comparação de versões, download verificado |
 | `core:monitor` | Serviço em primeiro plano, workers, boot receiver, monitor flutuante |
-| `core:testing` | Fakes de todas as portas + módulos Hilt de teste |
-| `feature:*` | Telas Compose + ViewModels |
+| `core:testing` | Fakes de todas as portas e módulos Hilt de teste |
+| `feature:*` | Telas Compose e ViewModels |
 
-**Desempenho:** abre com o último estado salvo (cache de início); todas as listas são paginadas; nenhuma
-consulta N+1 (JOINs e lotes); um único fluxo de amostragem compartilhado que para quando nenhuma tela observa.
+Sobre desempenho: o app abre com o último estado salvo (cache de início), todas as listas são paginadas e nenhuma consulta
+faz N+1 (uso JOIN e consultas em lote). As métricas vêm de um único fluxo de amostragem compartilhado, que para quando nenhuma tela está olhando.
 
-**Shizuku:** `ShellExecutor` é a porta (Shizuku em produção, um fake que grava comandos nos testes).
-`ShellCommands` monta cada comando validando nomes contra injeção; `DumpsysParser` lê as saídas. Os comandos rodam num
-*UserService* do Shizuku (`ShellService`, via AIDL) com uid de shell.
+A parte do Shizuku passa pela porta `ShellExecutor`: em produção é o Shizuku, e nos testes é um fake que só grava os comandos.
+O `ShellCommands` monta cada comando e valida os nomes contra injeção, e o `DumpsysParser` lê as saídas.
+Os comandos rodam num *UserService* do Shizuku (`ShellService`, via AIDL) com uid de shell.
 
 ## Desenvolvimento
 
-**Toda feature nova é feita com TDD** (red → green → refactor). As regras completas estão em [`CLAUDE.md`](CLAUDE.md).
-A suíte tem testes unitários, de **integração** (grafo real do Hilt, Room em memória e DataStore, com só as portas do
-Android trocadas por fakes), de **UI** com ViewModels reais, **screenshots** (Roborazzi) e de **migração do banco**.
-O CI roda a camada **rápida** (unitários e migrações de todos os módulos + compilação) em cada push e PR, e a **suíte completa** antes de cada release, toda semana e sob demanda.
+Toda feature nova é feita com TDD: primeiro o teste falhando, depois o código, depois a limpeza. As regras completas estão em [`CLAUDE.md`](CLAUDE.md).
+Tem teste unitário, de integração (com o grafo real do Hilt, Room em memória e DataStore, trocando só as portas do Android por fakes),
+de UI com ViewModels reais, de screenshot (Roborazzi) e de migração do banco.
 
-Requisitos: JDK 17+ e Android SDK com a plataforma **37.1** (`compileSdk 37`, `compileSdkMinor 1`). Build com Gradle 9 e Android Gradle Plugin 9 (Kotlin embutido no AGP); o `./gradlew` baixa a versão certa do Gradle.
+O CI roda uma camada rápida (unitários e migrações de todos os módulos, mais a compilação do app) em cada push e PR.
+A suíte completa roda antes de cada release, toda segunda-feira e quando eu disparo na mão.
+
+Para compilar você precisa do JDK 17+ e do Android SDK com a plataforma 37.1 (`compileSdk 37`, `compileSdkMinor 1`).
+O build usa Gradle 9 e Android Gradle Plugin 9 (com o Kotlin embutido no AGP), e o `./gradlew` já baixa a versão certa do Gradle.
 
 ```bash
 ./gradlew testDebugUnitTest :core:model:test   # suíte completa
@@ -150,30 +177,29 @@ Requisitos: JDK 17+ e Android SDK com a plataforma **37.1** (`compileSdk 37`, `c
 ./gradlew assembleDebug                        # APK de debug
 ```
 
-### Publicar uma versão
+### Como publicar uma versão
 
 1. Suba `versionCode` e `versionName` em `app/build.gradle.kts`.
-2. Em **Actions › Release › Run workflow** (ou com uma tag `vX.Y.Z`), o workflow roda os testes, gera o APK
-   assinado e cria a release. O app de quem já tem o Vigilant encontra a versão nova sozinho.
+2. Rode Actions › Release › Run workflow (ou mande uma tag `vX.Y.Z`). O workflow roda os testes, gera o APK
+   assinado e cria a release, e quem já tem o Vigilant instalado recebe a versão nova pelo app.
 
 A assinatura usa os secrets `VIGILANT_KEYSTORE_BASE64`, `VIGILANT_STORE_PASSWORD`, `VIGILANT_KEY_ALIAS` e
-`VIGILANT_KEY_PASSWORD`. O Android só aceita a atualização se o APK for assinado com **a mesma chave**: guarde o
-keystore fora do repositório. Localmente, a assinatura vem de `keystore.properties` (ignorado pelo git).
+`VIGILANT_KEY_PASSWORD`. O Android só aceita a atualização se o APK estiver assinado com a mesma chave, então guarde o
+keystore fora do repositório. No build local, a assinatura vem do `keystore.properties`, que está no `.gitignore`.
 
 ## Segurança
 
-Veja [`SECURITY.md`](SECURITY.md) para reportar vulnerabilidades de forma privada.
+Se encontrar alguma vulnerabilidade, veja em [`SECURITY.md`](SECURITY.md) como me avisar de forma privada.
 
 ## Licença
 
 Copyright (c) 2026 Luiz Paulo Souza de Medeiros.
-Distribuído sob a [PolyForm Noncommercial License 1.0.0](LICENSE.md) ([texto oficial](https://polyformproject.org/licenses/noncommercial/1.0.0)).
+O código está sob a [PolyForm Noncommercial License 1.0.0](LICENSE.md) ([texto oficial](https://polyformproject.org/licenses/noncommercial/1.0.0)).
 
-Resumo (não substitui o texto da licença):
+Resumindo (o que vale é o texto da licença):
 
-- ✅ **Pode**, sem fins comerciais: usar, estudar, modificar e compartilhar o código, para uso pessoal, pesquisa, ensino, hobby, ou em organizações sem fins lucrativos e instituições públicas.
-- ⚠️ **Precisa**: manter o aviso de [`NOTICE`](NOTICE) e os termos da licença (ou o link deles) em qualquer cópia ou versão modificada que distribuir.
-- ❌ **Não pode**: uso comercial, como vender o app ou o código, publicá-lo com anúncios ou compras, ou usá-lo num produto ou serviço pago, sem autorização prévia por escrito do autor. Para licenciamento comercial, entre em contato pelo GitHub.
+- Sem fins comerciais, você pode usar, estudar, modificar e compartilhar o código: para uso pessoal, pesquisa, ensino, hobby, ou em organizações sem fins lucrativos e instituições públicas.
+- Em qualquer cópia ou versão modificada que distribuir, mantenha o aviso do [`NOTICE`](NOTICE) e os termos da licença (ou o link para eles).
+- Uso comercial não é permitido sem minha autorização por escrito. Isso inclui vender o app ou o código, publicar com anúncios ou compras, ou usar num produto ou serviço pago. Se quiser uma licença comercial, fala comigo pelo GitHub.
 
-As bibliotecas de terceiros usadas pelo app seguem as próprias licenças (em geral Apache 2.0).
-
+As bibliotecas de terceiros usadas no app seguem as próprias licenças (a maioria é Apache 2.0).
