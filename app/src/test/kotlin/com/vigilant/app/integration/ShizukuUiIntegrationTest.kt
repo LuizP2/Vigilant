@@ -4,6 +4,7 @@ import android.os.Looper
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.navigation.compose.NavHost
@@ -51,6 +52,22 @@ class ShizukuUiIntegrationTest : IntegrationTest() {
         compose.onNodeWithText("Autorizar").performScrollTo().performClick()
         waitUntil { shell.state == PrivilegeStatus.GRANTED }
         waitForText("Economia profunda ao bloquear")
+    }
+
+    /** Users who never heard of Shizuku get a plain-language guide right next to it. */
+    @Test fun infoButtonExplainsShizukuAndHowToSetItUp() {
+        shell.state = PrivilegeStatus.UNAVAILABLE
+        compose.setContent { VigilantTheme { SettingsRoute() } }
+
+        waitForText("Shizuku (ADB)")
+        compose.onNodeWithContentDescription("O que é o Shizuku?").performScrollTo().performClick()
+
+        waitForText("O que é o Shizuku?")
+        waitForText("Como ativar")
+        waitForText("Depuração sem fio")
+        waitForText("É seguro?")
+        compose.onNodeWithText("Entendi").performScrollTo().performClick()
+        waitUntil { compose.onAllNodes(hasText("Como ativar")).fetchSemanticsNodes().isEmpty() }
     }
 
     @Test fun detailsStopsASingleServiceWhenAuthorised() {
