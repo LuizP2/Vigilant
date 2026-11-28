@@ -177,16 +177,6 @@ O build usa Gradle 9 e Android Gradle Plugin 9 (com o Kotlin embutido no AGP), e
 ./gradlew assembleDebug                        # APK de debug
 ```
 
-### Como publicar uma versão
-
-1. Suba `versionCode` e `versionName` em `app/build.gradle.kts`.
-2. Rode Actions › Release › Run workflow (ou mande uma tag `vX.Y.Z`). O workflow roda os testes, gera o APK
-   assinado e cria a release, e quem já tem o Vigilant instalado recebe a versão nova pelo app.
-
-A assinatura usa os secrets `VIGILANT_KEYSTORE_BASE64`, `VIGILANT_STORE_PASSWORD`, `VIGILANT_KEY_ALIAS` e
-`VIGILANT_KEY_PASSWORD`. O Android só aceita a atualização se o APK estiver assinado com a mesma chave, então guarde o
-keystore fora do repositório. No build local, a assinatura vem do `keystore.properties`, que está no `.gitignore`.
-
 ## Segurança
 
 Se encontrar alguma vulnerabilidade, veja em [`SECURITY.md`](SECURITY.md) como me avisar de forma privada.
