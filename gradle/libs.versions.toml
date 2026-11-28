@@ -19,6 +19,7 @@ splashscreen = "1.0.1"
 profileinstaller = "1.4.1"
 junit = "4.13.2"
 truth = "1.4.4"
+shizuku = "13.1.5"
 robolectric = "4.14.1"
 roborazzi = "1.43.0"
 
@@ -73,6 +74,8 @@ kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-t
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 javax-inject = { module = "javax.inject:javax.inject", version = "1" }
 
+shizuku-api = { module = "dev.rikka.shizuku:api", version.ref = "shizuku" }
+shizuku-provider = { module = "dev.rikka.shizuku:provider", version.ref = "shizuku" }
 junit = { module = "junit:junit", version.ref = "junit" }
 truth = { module = "com.google.truth:truth", version.ref = "truth" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }

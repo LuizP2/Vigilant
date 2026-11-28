@@ -39,6 +39,8 @@ data class Toast(val message: String, val undoable: Boolean)
 data class ProcessesUiState(
     val filter: ProcessFilter = ProcessFilter.ALL,
     val sort: ProcessSort = ProcessSort.RECENT,
+    /** Shizuku authorised: per-app CPU/RAM exist, so they can be sorted by. */
+    val privileged: Boolean = false,
     val hasUsageAccess: Boolean = true,
     val refreshing: Boolean = false,
     val lastRefreshMs: Long = 0L,
@@ -52,6 +54,7 @@ class ProcessesViewModel @Inject constructor(
     private val processes: ProcessRepository,
     private val kill: KillAppUseCase,
     private val clock: Clock,
+    private val settings: com.vigilant.core.data.repository.SettingsRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ProcessesUiState())
@@ -77,7 +80,15 @@ class ProcessesViewModel @Inject constructor(
     fun refresh() {
         if (_state.value.refreshing) return
         viewModelScope.launch {
-            _state.update { it.copy(refreshing = true, hasUsageAccess = processes.hasUsageAccess()) }
+            val privileged = settings.permissions().privileged == com.vigilant.core.model.PrivilegeStatus.GRANTED
+            _state.update {
+                it.copy(
+                    refreshing = true,
+                    hasUsageAccess = processes.hasUsageAccess(),
+                    privileged = privileged,
+                    sort = if (!privileged && it.sort in setOf(ProcessSort.CPU, ProcessSort.MEMORY)) ProcessSort.RECENT else it.sort,
+                )
+            }
             runCatching { processes.refresh() }
             _state.update { it.copy(refreshing = false, lastRefreshMs = clock.nowMs()) }
         }
@@ -86,7 +97,8 @@ class ProcessesViewModel @Inject constructor(
     fun setFilter(filter: ProcessFilter) = _state.update { it.copy(filter = filter) }
 
     fun toggleSort() = _state.update {
-        it.copy(sort = if (it.sort == ProcessSort.RECENT) ProcessSort.USAGE_TODAY else ProcessSort.RECENT)
+        val cycle = if (it.privileged) ProcessSort.entries else listOf(ProcessSort.RECENT, ProcessSort.USAGE_TODAY)
+        it.copy(sort = cycle[(cycle.indexOf(it.sort) + 1) % cycle.size])
     }
 
     fun askKill(process: AppProcess) = _state.update { it.copy(sheet = KillSheet(process)) }

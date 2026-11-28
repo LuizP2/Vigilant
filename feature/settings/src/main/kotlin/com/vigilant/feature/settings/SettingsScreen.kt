@@ -73,6 +73,7 @@ fun SettingsRoute(viewModel: SettingsViewModel = hiltViewModel()) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val permissions by viewModel.permissions.collectAsStateWithLifecycle()
     val update by viewModel.updateState.collectAsStateWithLifecycle()
+    val tweaks by viewModel.tweaks.collectAsStateWithLifecycle()
     var picker by rememberSaveable { mutableStateOf(false) }
     val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { viewModel.refreshPermissions() }
 
@@ -108,6 +109,24 @@ fun SettingsRoute(viewModel: SettingsViewModel = hiltViewModel()) {
         onOverlay = { context.startActivity(SystemIntents.overlay(context.packageName)) },
         onDoNotDisturb = { context.startActivity(SystemIntents.doNotDisturbAccess()) },
         onTheme = viewModel::setTheme,
+        shizuku = {
+            ShizukuRow(
+                status = permissions.privileged,
+                onInstall = { context.startActivity(SystemIntents.url(SystemIntents.SHIZUKU_DOWNLOAD)) },
+                onOpen = { context.packageManager.getLaunchIntentForPackage(SystemIntents.SHIZUKU_PACKAGE)?.let(context::startActivity) },
+                onAuthorize = viewModel::requestShizuku,
+            )
+        },
+        advanced = {
+            AdvancedCard(
+                granted = permissions.privileged == PrivilegeStatus.GRANTED,
+                deepDozeOnLock = settings.deepDozeOnLock,
+                tweaks = tweaks,
+                onDeepDoze = viewModel::setDeepDoze,
+                onFreezer = viewModel::setCachedAppsFreezer,
+                onAnimationScale = viewModel::setAnimationScale,
+            )
+        },
         updates = {
             UpdatesCard(
                 currentVersion = viewModel.currentVersion,
@@ -150,6 +169,8 @@ fun SettingsScreen(
     onOverlay: () -> Unit,
     onDoNotDisturb: () -> Unit = {},
     onTheme: (AppTheme) -> Unit = {},
+    shizuku: @Composable () -> Unit = {},
+    advanced: @Composable () -> Unit = {},
     updates: @Composable () -> Unit = {},
 ) {
     val c = Vigilant.colors
@@ -249,6 +270,9 @@ fun SettingsScreen(
             }
         }
         item {
+            Section("Otimizações avançadas (Shizuku)") { advanced() }
+        }
+        item {
             Section("Atualizações") { updates() }
         }
         item {
@@ -262,12 +286,7 @@ fun SettingsScreen(
                     RowDivider()
                     PermissionRow("Não perturbe", "Usado pelos modos Jogo, Foto e Foco", permissions.doNotDisturb, onDoNotDisturb)
                     RowDivider()
-                    PermissionRow(
-                        "Shizuku (ADB)",
-                        "Necessário para parar serviços individuais · integração ainda não incluída",
-                        permissions.privileged == PrivilegeStatus.GRANTED,
-                        onGrant = null,
-                    )
+                    shizuku()
                 }
             }
         }

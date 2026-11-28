@@ -35,6 +35,7 @@ class SettingsViewModel @Inject constructor(
     private val rules: RuleRepository,
     apps: AppRepository,
     private val updates: UpdateRepository,
+    private val tweaksUseCase: com.vigilant.core.domain.SystemTweaksUseCase,
 ) : ViewModel() {
 
     val settings: StateFlow<UserSettings> = repo.settings
@@ -48,7 +49,32 @@ class SettingsViewModel @Inject constructor(
     /** Created once; only collected while the picker sheet is open. */
     val pickable: Flow<PagingData<InstalledApp>> = apps.launchable().cachedIn(viewModelScope)
 
-    fun refreshPermissions() { _permissions.value = repo.permissions() }
+    private val _tweaks = MutableStateFlow<com.vigilant.core.model.SystemTweaksState?>(null)
+    val tweaks: StateFlow<com.vigilant.core.model.SystemTweaksState?> = _tweaks.asStateFlow()
+
+    init {
+        // Shizuku started/stopped/authorised while this screen is open.
+        viewModelScope.launch { repo.privilegeChanges.collect { refreshPermissions() } }
+    }
+
+    fun refreshPermissions() {
+        val now = repo.permissions()
+        val becameGranted = now.privileged == PrivilegeStatus.GRANTED && _permissions.value.privileged != PrivilegeStatus.GRANTED
+        _permissions.value = now
+        if (now.privileged == PrivilegeStatus.GRANTED && (becameGranted || _tweaks.value == null)) loadTweaks()
+        if (now.privileged != PrivilegeStatus.GRANTED) _tweaks.value = null
+    }
+
+    fun requestShizuku() {
+        repo.requestPrivilegedAccess()
+        refreshPermissions()
+    }
+
+    private fun loadTweaks() = viewModelScope.launch { _tweaks.value = tweaksUseCase.read() }
+
+    fun setDeepDoze(enabled: Boolean) = update { it.copy(deepDozeOnLock = enabled) }
+    fun setAnimationScale(scale: Float) = viewModelScope.launch { if (tweaksUseCase.setAnimationScale(scale)) loadTweaks() }
+    fun setCachedAppsFreezer(enabled: Boolean) = viewModelScope.launch { if (tweaksUseCase.setCachedAppsFreezer(enabled)) loadTweaks() }
 
     val updateState: StateFlow<UpdateState> = updates.state
     val currentVersion: String get() = updates.currentVersion

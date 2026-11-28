@@ -19,12 +19,25 @@ App Android nativo (Kotlin + Jetpack Compose) para **monitorar e controlar recur
 - **Atualização dentro do app**: "Procurar atualização" consulta a última release do GitHub, baixa o APK, confere o hash SHA-256, o nome do pacote e o certificado de assinatura, e só então abre o instalador do Android. Opcionalmente, verifica uma vez por dia e notifica.
 - **Ajustes**: perfil (Economia/Equilíbrio/Desempenho define a frequência de amostragem), encerrar ao bloquear a tela, limpeza semanal, monitor flutuante, resumo diário, limite de apps em segundo plano, alerta de CPU alta e lista "nunca encerrar".
 
-### Limites do Android (sem root)
+### Shizuku (privilégio de ADB, sem root)
 
-- O Android não expõe CPU/RAM **por app** de terceiros desde a versão 8. Por isso a lista mostra **tempo de uso**, e as métricas de CPU/RAM são do aparelho.
-- `killBackgroundProcesses` só encerra processos em segundo plano. Um "forçar parada" real e parar um serviço específico exigem privilégio de ADB. Essa parte fica atrás da porta `PrivilegedController`: hoje está ligada a `UnavailablePrivilegedController`, e um adaptador Shizuku pode substituí-la sem mudar quem a chama.
-- Bloquear a inicialização de outro app não é possível sem root. O Vigilant **encerra o app logo após o boot** (`BootReceiver` + `BootEnforcementWorker`).
-- Permissões especiais concedidas nas configurações do sistema: *Acesso ao uso*, *Sobrepor a outros apps* e *Notificações*.
+Com o [Shizuku](https://github.com/RikkaApps/Shizuku) instalado e autorizado (Ajustes › Permissões), o Vigilant ganha:
+
+- **CPU % e RAM por app** na lista de Processos, com ordenação por CPU e por RAM (`dumpsys cpuinfo` / `meminfo`, uma chamada para todos os apps);
+- **parada forçada real** (`am force-stop`) e **parar um serviço específico** em Detalhes;
+- **"Restringir segundo plano" aplicado pelo próprio Android** (`appops RUN_ANY_IN_BACKGROUND ignore`), em vez de encerrar o app de tempos em tempos;
+- **economia profunda ao bloquear**: entra em Doze assim que a tela apaga;
+- **congelar apps em cache** e **velocidade das animações**.
+
+Arquitetura: `ShellExecutor` é a porta (Shizuku em produção, um fake que grava comandos nos testes). `ShellCommands` monta cada comando validando nomes de pacote e classe contra injeção, e `DumpsysParser` lê as saídas. Os comandos rodam num *UserService* do Shizuku (`ShellService`, via AIDL) com uid de shell. Sem o Shizuku, tudo volta ao comportamento sem privilégio.
+
+### Limites sem root e sem Shizuku
+
+- O Android não expõe CPU/RAM **por app** de terceiros desde a versão 8. Por isso, sem o Shizuku, a lista mostra **tempo de uso**, e as métricas de CPU/RAM são do aparelho.
+- `killBackgroundProcesses` só encerra processos em segundo plano.
+- Bloquear a inicialização de outro app não é possível. O Vigilant **encerra o app logo após o boot** (`BootReceiver` + `BootEnforcementWorker`).
+- O FPS do monitor flutuante é a taxa que a tela entrega (`Choreographer`); o FPS interno de um jogo não é exposto.
+- Permissões especiais concedidas nas configurações do sistema: *Acesso ao uso*, *Sobrepor a outros apps*, *Notificações*, *Não perturbe* e *Acesso a todos os arquivos*.
 
 ## Arquitetura
 

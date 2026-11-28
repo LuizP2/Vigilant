@@ -273,7 +273,12 @@ private fun FilterBar(filter: ProcessFilter, sort: ProcessSort, onFilter: (Proce
                 .forEach { (value, label) -> FilterPill(label, filter == value, { onFilter(value) }) }
         }
         VigilantButton(
-            text = if (sort == ProcessSort.RECENT) "Recente" else "Uso",
+            text = when (sort) {
+                ProcessSort.RECENT -> "Recente"
+                ProcessSort.USAGE_TODAY -> "Uso"
+                ProcessSort.CPU -> "CPU"
+                ProcessSort.MEMORY -> "RAM"
+            },
             onClick = onToggleSort,
             tone = ButtonTone.Outline,
             height = 36.dp,
@@ -304,14 +309,10 @@ private fun ProcessRow(process: AppProcess, nowMs: Long, onOpen: () -> Unit, onK
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.width(64.dp)) {
-                    Text(
-                        Format.compactDuration(process.foregroundTodayMs),
-                        style = VigilantTextStyles.MetricSmall,
-                        color = if (process.foregroundTodayMs > HEAVY_USE_MS) c.warning else c.text,
-                        maxLines = 1,
-                    )
-                    Text("hoje", style = VigilantTextStyles.Mono, color = c.textSecondary)
+                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.width(80.dp)) {
+                    val (top, bottom) = metrics(process)
+                    Text(top, style = VigilantTextStyles.MetricSmall, color = if (isHeavy(process)) c.warning else c.text, maxLines = 1)
+                    Text(bottom, style = VigilantTextStyles.Mono, color = c.textSecondary, maxLines = 1)
                 }
             }
             when {
@@ -328,6 +329,16 @@ private fun ProcessRow(process: AppProcess, nowMs: Long, onOpen: () -> Unit, onK
 }
 
 private const val HEAVY_USE_MS = 2 * 60 * 60_000L
+private const val HEAVY_CPU = 10f
+
+/** With Shizuku: CPU over RAM (as in the design). Without: time in use today. */
+private fun metrics(p: AppProcess): Pair<String, String> =
+    if (p.cpuPercent != null || p.memoryBytes != null) {
+        (p.cpuPercent?.let { Format.percent(it) + " CPU" } ?: "— CPU") to (p.memoryBytes?.let(Format::bytes) ?: "—")
+    } else Format.compactDuration(p.foregroundTodayMs) to "hoje"
+
+private fun isHeavy(p: AppProcess) =
+    (p.cpuPercent ?: 0f) >= HEAVY_CPU || (p.cpuPercent == null && p.foregroundTodayMs > HEAVY_USE_MS)
 
 private fun AppKind.label() = when (this) {
     AppKind.FOREGROUND -> "Primeiro plano"

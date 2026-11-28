@@ -108,6 +108,26 @@ class ScreenshotTest {
     @Test fun processesClaro() = processesIn(AppTheme.CLARO, "theme-claro")
     @Test fun processesAmbar() = processesIn(AppTheme.AMBAR, "theme-ambar")
 
+    @Test fun processesWithShizuku() = shot("processes-shizuku") {
+        val items = flowOf(
+            PagingData.from(
+                listOf(
+                    proc("com.android.chrome", "Chrome", AppKind.FOREGROUND, 0, 74).copy(cpuPercent = 14.2f, memoryBytes = 688L shl 20),
+                    proc("com.instagram.android", "Instagram", AppKind.BACKGROUND, 12, 134).copy(cpuPercent = 9.4f, memoryBytes = 412L shl 20),
+                    proc("com.zhiliaoapp.musically", "TikTok", AppKind.BACKGROUND, 40, 52).copy(cpuPercent = 7.3f, memoryBytes = 529L shl 20),
+                    proc("com.spotify.music", "Spotify", AppKind.BACKGROUND, 5, 18).copy(cpuPercent = 5.8f, memoryBytes = 301L shl 20),
+                    proc("com.google.android.gms", "Google Play Services", AppKind.SYSTEM, 1, 0).copy(cpuPercent = 3.6f, memoryBytes = 344L shl 20),
+                ),
+            ),
+        ).collectAsLazyPagingItems()
+        ProcessesScreen(
+            state = ProcessesUiState(lastRefreshMs = now, sort = com.vigilant.core.model.ProcessSort.CPU, privileged = true),
+            dashboard = dashboard, activeCount = 37, items = items,
+            onRefresh = {}, onFilter = {}, onToggleSort = {}, onOpenDetails = {}, onAskKill = {},
+            onPickMode = {}, onDismissSheet = {}, onConfirmKill = {}, onUndo = {},
+        )
+    }
+
     private fun processesIn(theme: AppTheme, name: String) = shot(name, theme) {
         val items = flowOf(
             PagingData.from(

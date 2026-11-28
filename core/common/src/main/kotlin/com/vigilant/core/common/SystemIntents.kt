@@ -23,5 +23,10 @@ object SystemIntents {
     fun allFilesAccess(selfPackage: String) =
         Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$selfPackage")).newTask()
 
+    fun url(url: String) = Intent(Intent.ACTION_VIEW, Uri.parse(url)).newTask()
+
+    const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
+    const val SHIZUKU_DOWNLOAD = "https://shizuku.rikka.app/download/"
+
     private fun Intent.newTask() = addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 }

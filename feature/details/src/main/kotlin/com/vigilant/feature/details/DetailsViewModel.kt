@@ -40,8 +40,14 @@ class DetailsViewModel @Inject constructor(
     metrics: MetricsRepository,
     private val rules: RuleRepository,
     private val kill: KillAppUseCase,
+    private val restrict: com.vigilant.core.domain.SetBackgroundRestrictionUseCase,
+    private val stopService: com.vigilant.core.domain.StopServiceUseCase,
+    private val settings: com.vigilant.core.data.repository.SettingsRepository,
     clock: Clock,
 ) : ViewModel() {
+    /** Shizuku authorised: real force-stop, per-service stop and system-level restriction. */
+    val privileged = MutableStateFlow(false)
+    fun refreshPrivilege() { privileged.value = settings.permissions().privileged == com.vigilant.core.model.PrivilegeStatus.GRANTED }
     val packageName: String = savedState.toRoute<DetailsDestination>().packageName
 
     val details: StateFlow<AppDetails?> = apps.details(packageName)
@@ -55,6 +61,7 @@ class DetailsViewModel @Inject constructor(
     val state: StateFlow<DetailsUiState> = _state.asStateFlow()
 
     init {
+        refreshPrivilege()
         viewModelScope.launch {
             val usage = apps.usageHistory(packageName, days = 7)
             _state.update { it.copy(usage = usage) }
@@ -63,7 +70,17 @@ class DetailsViewModel @Inject constructor(
 
     fun setMetric(metric: ChartMetric) = _state.update { it.copy(metric = metric) }
 
-    fun setRestricted(value: Boolean) = updateRule { label -> rules.setRestricted(packageName, label, value) }
+    fun setRestricted(value: Boolean) = updateRule { label ->
+        val result = restrict(packageName, label, value)
+        if (value) _state.update {
+            it.copy(message = if (result.systemLevel) "Bloqueado no sistema: $label não roda em segundo plano" else "$label será encerrado sempre que ficar em segundo plano")
+        }
+    }
+
+    fun stop(serviceClass: String) = viewModelScope.launch {
+        val name = serviceClass.substringAfterLast('.')
+        _state.update { it.copy(message = if (stopService(packageName, serviceClass)) "$name parado" else "O sistema recusou parar $name") }
+    }
     fun setNeverKill(value: Boolean) = updateRule { label -> rules.setNeverKill(packageName, label, value) }
 
     fun forceStop() = viewModelScope.launch {

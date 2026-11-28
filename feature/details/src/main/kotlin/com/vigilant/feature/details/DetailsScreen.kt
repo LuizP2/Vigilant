@@ -66,6 +66,11 @@ fun DetailsRoute(onBack: () -> Unit, viewModel: DetailsViewModel = hiltViewModel
     val details by viewModel.details.collectAsStateWithLifecycle()
     val history by viewModel.history.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val privileged by viewModel.privileged.collectAsStateWithLifecycle()
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        viewModel.refreshPrivilege()
+        onPauseOrDispose { }
+    }
     val context = LocalContext.current
     val openSystem = { context.startActivity(SystemIntents.appDetails(viewModel.packageName)) }
 
@@ -83,6 +88,8 @@ fun DetailsRoute(onBack: () -> Unit, viewModel: DetailsViewModel = hiltViewModel
         onBack = onBack,
         onMetric = viewModel::setMetric,
         onRestrict = viewModel::setRestricted,
+        privileged = privileged,
+        onStopService = viewModel::stop,
         onNeverKill = viewModel::setNeverKill,
         onForceStop = viewModel::forceStop,
         onOpenSystem = openSystem,
@@ -97,6 +104,8 @@ fun DetailsScreen(
     onBack: () -> Unit,
     onMetric: (ChartMetric) -> Unit,
     onRestrict: (Boolean) -> Unit,
+    privileged: Boolean = false,
+    onStopService: (String) -> Unit = {},
     onNeverKill: (Boolean) -> Unit,
     onForceStop: () -> Unit,
     onOpenSystem: () -> Unit,
@@ -115,11 +124,15 @@ fun DetailsScreen(
                     item { Identity(details) }
                     item { Stats(details) }
                     item { HistoryCard(state, history, onMetric) }
-                    item { Services(details) }
+                    item { Services(details, privileged, onStopService) }
                     item { ProcessFacts(details) }
                     item {
                         VigilantListCard {
-                            SettingRow("Restringir segundo plano", "O Vigilant encerra o app sempre que ele ficar em segundo plano") {
+                            SettingRow(
+                                "Restringir segundo plano",
+                                if (privileged) "Bloqueado pelo próprio Android (Shizuku): o app não roda escondido"
+                                else "O Vigilant encerra o app sempre que ele ficar em segundo plano",
+                            ) {
                                 VigilantSwitch(details.rule.restrictBackground, onRestrict, "Restringir segundo plano")
                             }
                             RowDivider()
@@ -240,7 +253,7 @@ private fun HistoryCard(state: DetailsUiState, history: List<MetricSample>, onMe
 }
 
 @Composable
-private fun Services(d: AppDetails) {
+private fun Services(d: AppDetails, privileged: Boolean, onStop: (String) -> Unit) {
     val c = Vigilant.colors
     var expanded by rememberSaveable { mutableStateOf(false) }
     val shown = if (expanded) d.services else d.services.take(SERVICES_PREVIEW)
@@ -261,7 +274,7 @@ private fun Services(d: AppDetails) {
                         Text(sv.simpleName, style = VigilantTextStyles.Mono.copy(fontSize = MaterialTheme.typography.bodyMedium.fontSize), color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(if (sv.exported) "Exportado · outros apps podem iniciar" else "Interno", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
                     }
-                    VigilantButton("Parar", {}, tone = ButtonTone.DangerSoft, enabled = false, height = 36.dp)
+                    VigilantButton("Parar", { onStop(sv.className) }, tone = ButtonTone.DangerSoft, enabled = privileged, height = 36.dp)
                 }
             }
             if (d.services.size > SERVICES_PREVIEW) {
@@ -269,7 +282,7 @@ private fun Services(d: AppDetails) {
                 VigilantButton(if (expanded) "Mostrar menos" else "Ver todos (${d.services.size})", { expanded = !expanded }, tone = ButtonTone.Ghost, height = 44.dp, modifier = Modifier.fillMaxWidth())
             }
         }
-        Text("Parar um serviço específico requer Shizuku (ADB).", style = MaterialTheme.typography.labelSmall, color = c.textSecondary, modifier = Modifier.padding(horizontal = 4.dp))
+        if (!privileged) Text("Parar um serviço específico requer o Shizuku (Ajustes › Permissões).", style = MaterialTheme.typography.labelSmall, color = c.textSecondary, modifier = Modifier.padding(horizontal = 4.dp))
     }
 }
 
