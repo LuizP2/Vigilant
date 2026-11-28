@@ -31,6 +31,8 @@ data class UserSettings(
     val cpuAlertPercent: Int = 40,
     val theme: AppTheme = AppTheme.VERDE,
     val autoUpdateCheck: Boolean = true,
+    /** Show the display frame rate in the floating monitor. */
+    val overlayFps: Boolean = true,
 ) {
     /** The foreground monitor only needs to run when an automation depends on it. */
     val needsMonitorService: Boolean
