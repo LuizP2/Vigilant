@@ -20,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,6 +69,9 @@ fun ProcessesRoute(onOpenDetails: (String) -> Unit, viewModel: ProcessesViewMode
     val dashboard by viewModel.dashboard.collectAsStateWithLifecycle()
     val summary by viewModel.summary.collectAsStateWithLifecycle()
     val items = viewModel.items.collectAsLazyPagingItems()
+    // Reload once each refresh lands: if the first write races the first page load, Room's
+    // invalidation can be missed and the list would stay empty while the counter says otherwise.
+    LaunchedEffect(state.lastRefreshMs) { if (state.lastRefreshMs > 0) items.refresh() }
     LifecycleResumeEffect(Unit) {
         viewModel.onResume()
         onPauseOrDispose { }

@@ -6,6 +6,8 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.printToString
 import com.google.common.truth.Truth.assertThat
 import com.vigilant.app.HiltTestActivity
 import com.vigilant.core.designsystem.theme.VigilantTheme
@@ -35,8 +37,12 @@ class UiIntegrationTest : IntegrationTest() {
 
     @Inject lateinit var focus: FakeFocusController
 
-    private fun waitForText(text: String) =
+    /** On timeout, fails with the texts actually on screen: intermittent failures stay diagnosable. */
+    private fun waitForText(text: String) = try {
         waitAdvancingMainLooper { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
+    } catch (e: Throwable) {
+        throw AssertionError("'$text' não apareceu. killed=${device.killed}\n" + compose.onRoot().printToString(maxDepth = 40).lines().filter { "Text =" in it || "ContentDescription" in it }.joinToString("\n").take(3000))
+    }
 
     /** ViewModel delays run on the main looper, whose clock only moves when advanced. */
     private fun waitAdvancingMainLooper(condition: () -> Boolean) = compose.waitUntil(15_000) {

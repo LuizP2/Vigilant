@@ -48,10 +48,13 @@ fun NavGraphBuilder.startupScreen() {
 fun StartupRoute(viewModel: StartupViewModel = hiltViewModel()) {
     val trigger by viewModel.trigger.collectAsStateWithLifecycle()
     val summary by viewModel.summary.collectAsStateWithLifecycle()
+    val items = viewModel.items.collectAsLazyPagingItems()
+    val refreshed by viewModel.refreshed.collectAsStateWithLifecycle()
+    androidx.compose.runtime.LaunchedEffect(refreshed) { if (refreshed > 0) items.refresh() }
     StartupScreen(
         trigger = trigger,
         summary = summary,
-        items = viewModel.items.collectAsLazyPagingItems(),
+        items = items,
         onTrigger = viewModel::setTrigger,
         onToggle = viewModel::toggle,
         onDisableHigh = viewModel::disableAllHighImpact,

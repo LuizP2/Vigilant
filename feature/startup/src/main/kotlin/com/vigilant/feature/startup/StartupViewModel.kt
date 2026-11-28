@@ -35,9 +35,16 @@ class StartupViewModel @Inject constructor(
     val summary: StateFlow<StartupSummary> = startup.summary
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StartupSummary(0, 0, 0))
 
+    /** Bumped when a receiver scan lands, so the list reloads (see ProcessesRoute for why). */
+    private val _refreshed = MutableStateFlow(0)
+    val refreshed: StateFlow<Int> = _refreshed.asStateFlow()
+
     init {
         // The cached table renders immediately; the receiver scan refreshes it in the background.
-        viewModelScope.launch { runCatching { startup.refresh() } }
+        viewModelScope.launch {
+            runCatching { startup.refresh() }
+            _refreshed.value++
+        }
     }
 
     fun setTrigger(trigger: StartupTrigger) { _trigger.value = trigger }
