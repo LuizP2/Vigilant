@@ -33,6 +33,7 @@ class SettingsDataSource @Inject constructor(
             prefs[Keys.cpuAlert] = next.cpuAlertPercent
             prefs[Keys.theme] = next.theme.name
             prefs[Keys.autoUpdate] = next.autoUpdateCheck
+            prefs[Keys.overlayFps] = next.overlayFps
         }
     }
 
@@ -48,6 +49,7 @@ class SettingsDataSource @Inject constructor(
             cpuAlertPercent = this[Keys.cpuAlert] ?: d.cpuAlertPercent,
             theme = this[Keys.theme].toEnum(d.theme),
             autoUpdateCheck = this[Keys.autoUpdate] ?: d.autoUpdateCheck,
+            overlayFps = this[Keys.overlayFps] ?: d.overlayFps,
         )
     }
 
@@ -64,6 +66,7 @@ class SettingsDataSource @Inject constructor(
         val cpuAlert = intPreferencesKey("cpu_alert_percent")
         val theme = stringPreferencesKey("theme")
         val autoUpdate = booleanPreferencesKey("auto_update_check")
+        val overlayFps = booleanPreferencesKey("overlay_fps")
     }
 }
 

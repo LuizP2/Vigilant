@@ -27,7 +27,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-enum class Automation { KILL_ON_LOCK, WEEKLY_CLEANUP, FLOATING_MONITOR, DAILY_SUMMARY }
+enum class Automation { KILL_ON_LOCK, WEEKLY_CLEANUP, FLOATING_MONITOR, OVERLAY_FPS, DAILY_SUMMARY }
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
@@ -67,6 +67,7 @@ class SettingsViewModel @Inject constructor(
             Automation.KILL_ON_LOCK -> it.copy(killOnScreenLock = enabled)
             Automation.WEEKLY_CLEANUP -> it.copy(weeklyCleanup = enabled)
             Automation.FLOATING_MONITOR -> it.copy(floatingMonitor = enabled)
+            Automation.OVERLAY_FPS -> it.copy(overlayFps = enabled)
             Automation.DAILY_SUMMARY -> it.copy(dailySummary = enabled)
         }
     }

@@ -15,7 +15,6 @@ import com.vigilant.core.data.repository.MetricsRepository
 import com.vigilant.core.data.repository.SettingsRepository
 import com.vigilant.core.domain.EnforcePoliciesUseCase
 import com.vigilant.core.domain.PolicyTrigger
-import com.vigilant.core.model.DeviceSnapshot
 import com.vigilant.core.model.UserSettings
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
@@ -72,9 +71,8 @@ class MonitorService : LifecycleService() {
             if (cpuAlert.onSample(snap.timestampMs, snap.cpu.percent, s.cpuAlertPercent)) {
                 notifications.alert("Uso alto de CPU", "CPU acima de ${s.cpuAlertPercent}% há mais de 2 min (${Format.percent(snap.cpu.percent)})")
             }
-            val line = summaryLine(snap)
-            if (s.floatingMonitor) overlay.show(line) else overlay.hide()
-            notifications.updateMonitor(line)
+            if (s.floatingMonitor) overlay.show(snap, s.overlayFps) else overlay.hide()
+            notifications.updateMonitor(OverlayText.format(snap, fps = null))
             if (elapsed >= ENFORCE_EVERY_MS) {
                 enforce(PolicyTrigger.PERIODIC)
                 elapsed = 0
@@ -84,8 +82,6 @@ class MonitorService : LifecycleService() {
         }
     }
 
-    private fun summaryLine(s: DeviceSnapshot) =
-        "CPU ${Format.percent(s.cpu.percent)} · RAM ${Format.percentInt(s.memory.usedFraction)} · ${Format.celsius(s.thermal.cpuTemperatureC)}"
 
     override fun onDestroy() {
         unregisterReceiver(screenOff)
