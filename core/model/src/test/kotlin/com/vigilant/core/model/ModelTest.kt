@@ -53,4 +53,16 @@ class ModelTest {
         assertThat(idle.needsMonitorService).isFalse()
         assertThat(idle.copy(deepDozeOnLock = true).needsMonitorService).isTrue()
     }
+
+    @Test fun overlayDefaultsAndAtLeastOneMetric() {
+        val d = UserSettings()
+        assertThat(d.overlayMetrics).containsExactly(OverlayMetric.CPU, OverlayMetric.RAM, OverlayMetric.TEMPERATURE, OverlayMetric.FPS)
+        assertThat(d.overlayPosition).isEqualTo(OverlayPosition.TOP_END)
+
+        val onlyCpu = UserSettings(overlayMetrics = setOf(OverlayMetric.CPU))
+        assertThat(onlyCpu.withOverlayMetric(OverlayMetric.CPU, enabled = false).overlayMetrics).containsExactly(OverlayMetric.CPU)
+        assertThat(onlyCpu.withOverlayMetric(OverlayMetric.BATTERY, enabled = true).overlayMetrics)
+            .containsExactly(OverlayMetric.CPU, OverlayMetric.BATTERY)
+        assertThat(d.withOverlayMetric(OverlayMetric.FPS, enabled = false).overlayMetrics).doesNotContain(OverlayMetric.FPS)
+    }
 }

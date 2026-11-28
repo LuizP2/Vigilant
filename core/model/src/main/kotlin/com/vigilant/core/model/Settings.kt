@@ -10,6 +10,15 @@ enum class BackgroundLimit(val maxCached: Int?) {
     DEFAULT(null), FOUR(4), TWO(2), NONE(0)
 }
 
+enum class OverlayMetric(val label: String) { CPU("CPU"), RAM("RAM"), TEMPERATURE("Temperatura"), BATTERY("Bateria"), FPS("FPS") }
+
+/** Where the floating monitor sits: the 3×3 grid of the screen minus its center. */
+enum class OverlayPosition(val label: String) {
+    TOP_START("superior esquerda"), TOP_CENTER("superior central"), TOP_END("superior direita"),
+    MIDDLE_START("meio esquerda"), MIDDLE_END("meio direita"),
+    BOTTOM_START("inferior esquerda"), BOTTOM_CENTER("inferior central"), BOTTOM_END("inferior direita"),
+}
+
 /** Palettes from the design canvas. */
 enum class AppTheme(val label: String, val isLight: Boolean = false) {
     VERDE("Verde Android"),
@@ -35,7 +44,11 @@ data class UserSettings(
     val overlayFps: Boolean = true,
     /** Shizuku: enter Doze right after the screen turns off. */
     val deepDozeOnLock: Boolean = false,
+    val overlayMetrics: Set<OverlayMetric> = emptySet(),
+    val overlayPosition: OverlayPosition = OverlayPosition.TOP_START,
 ) {
+    fun withOverlayMetric(metric: OverlayMetric, enabled: Boolean): UserSettings = TODO()
+
     /** The foreground monitor only needs to run when an automation depends on it. */
     val needsMonitorService: Boolean
         get() = killOnScreenLock || floatingMonitor || deepDozeOnLock || backgroundLimit != BackgroundLimit.DEFAULT

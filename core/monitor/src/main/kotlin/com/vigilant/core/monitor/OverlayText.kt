@@ -5,7 +5,7 @@ import com.vigilant.core.model.DeviceSnapshot
 
 /** The one-line readout of the floating monitor. */
 object OverlayText {
-    fun format(snapshot: DeviceSnapshot?, fps: Int?): String {
+    fun format(snapshot: DeviceSnapshot?, fps: Int?, metrics: Set<com.vigilant.core.model.OverlayMetric> = emptySet()): String {
         val parts = buildList {
             snapshot?.let {
                 add("CPU ${Format.percent(it.cpu.percent)}")

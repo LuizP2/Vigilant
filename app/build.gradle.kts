@@ -79,6 +79,8 @@ dependencies {
 
     // Integration tests: real Hilt graph + Room + DataStore, fake Android system ports.
     testImplementation(projects.core.testing)
+    testImplementation(projects.core.datastore)
+    testImplementation(libs.datastore.preferences)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.truth)
     testImplementation(libs.paging.testing)
