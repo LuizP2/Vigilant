@@ -173,3 +173,13 @@ class FakePermissionSource @Inject constructor(
 ) : PermissionSource {
     override fun status() = PermissionsStatus(device.usageAccess, true, true, privileged.status, focus.access)
 }
+
+/** Points the storage scanner at a real temp folder built by the test. */
+@Singleton
+class FakeStorageAccess @Inject constructor() : com.vigilant.core.system.storage.StorageAccess {
+    var granted = true
+    var root: java.io.File = java.io.File(System.getProperty("java.io.tmpdir"), "vigilant-empty-root").apply { mkdirs() }
+    override fun hasAccess() = granted
+    override fun root() = root
+    override fun volume() = StorageUsage(64 * FakeDevice.GB, 32 * FakeDevice.GB)
+}

@@ -56,6 +56,7 @@ abstract class FakeSystemModule {
     @Binds abstract fun permissions(f: FakePermissionSource): PermissionSource
     @Binds abstract fun focus(f: FakeFocusController): FocusController
     @Binds abstract fun launcher(f: FakeAppLauncher): AppLauncher
+    @Binds abstract fun storage(f: FakeStorageAccess): com.vigilant.core.system.storage.StorageAccess
 }
 
 @Module
@@ -83,4 +84,5 @@ object InMemoryDatabaseModule {
     @Provides fun startupDao(db: VigilantDatabase) = db.startupDao()
     @Provides fun metricSampleDao(db: VigilantDatabase) = db.metricSampleDao()
     @Provides fun presetDao(db: VigilantDatabase) = db.presetDao()
+    @Provides fun storageDao(db: VigilantDatabase) = db.storageDao()
 }

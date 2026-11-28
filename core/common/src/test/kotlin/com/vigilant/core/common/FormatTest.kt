@@ -27,4 +27,22 @@ class FormatTest {
         assertThat(Format.signedPerHour(11f)).isEqualTo("−11%/h")
         assertThat(Format.signedPerHour(-4f)).isEqualTo("+4%/h")
     }
+
+    @Test fun ageInHumanUnits() {
+        val day = 86_400_000L
+        val now = 1_000 * day
+        assertThat(Format.age(now, now - 2 * 3_600_000L)).isEqualTo("hoje")
+        assertThat(Format.age(now, now - day)).isEqualTo("há 1 dia")
+        assertThat(Format.age(now, now - 5 * day)).isEqualTo("há 5 dias")
+        assertThat(Format.age(now, now - 31 * day)).isEqualTo("há 1 mês")
+        assertThat(Format.age(now, now - 95 * day)).isEqualTo("há 3 meses")
+        assertThat(Format.age(now, now - 366 * day)).isEqualTo("há 1 ano")
+        assertThat(Format.age(now, now - 800 * day)).isEqualTo("há 2 anos")
+    }
+
+    @Test fun compactCounts() {
+        assertThat(Format.compactCount(980)).isEqualTo("980")
+        assertThat(Format.compactCount(142_300)).isEqualTo("142 mil")
+        assertThat(Format.compactCount(1_250_000)).isEqualTo("1,3 mi")
+    }
 }

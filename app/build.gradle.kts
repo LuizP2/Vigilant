@@ -55,6 +55,7 @@ dependencies {
     implementation(projects.feature.startup)
     implementation(projects.feature.settings)
     implementation(projects.feature.presets)
+    implementation(projects.feature.storage)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

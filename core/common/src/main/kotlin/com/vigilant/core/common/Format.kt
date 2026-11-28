@@ -59,6 +59,10 @@ object Format {
         }
     }
 
+    fun age(nowMs: Long, thenMs: Long): String = TODO()
+
+    fun compactCount(count: Int): String = TODO()
+
     fun ago(nowMs: Long, thenMs: Long): String =
         if (thenMs <= 0) "nunca" else if (nowMs - thenMs < 60_000) "agora" else "há " + duration(nowMs - thenMs)
 

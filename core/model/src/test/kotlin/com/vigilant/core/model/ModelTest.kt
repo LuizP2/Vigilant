@@ -28,4 +28,23 @@ class ModelTest {
         assertThat(base.copy(kind = AppKind.SYSTEM).canKill).isFalse()
         assertThat(base.copy(rule = AppRule("a", neverKill = true)).canKill).isFalse()
     }
+
+    @Test fun largeAndOldFilesAreFlagged() {
+        val day = 86_400_000L
+        val now = 3_000 * day
+        fun file(gb: Double, ageDays: Long, dir: Boolean = false) = StorageEntry(
+            path = "/f", parentPath = "/", name = "f", isDirectory = dir,
+            sizeBytes = (gb * StorageInsights.GB).toLong(), fileCount = 1, lastModifiedMs = now - ageDays * day,
+        )
+        assertThat(StorageInsights.isLargeAndOld(file(5.0, 800), now)).isTrue()
+        assertThat(StorageInsights.isLargeAndOld(file(5.0, 30), now)).isFalse()     // recent
+        assertThat(StorageInsights.isLargeAndOld(file(0.2, 800), now)).isFalse()    // small
+        assertThat(StorageInsights.isLargeAndOld(file(5.0, 800, dir = true), now)).isFalse() // folders never
+    }
+
+    @Test fun shareOfParent() {
+        val e = StorageEntry("/a", "/", "a", true, 250, 1, 0)
+        assertThat(StorageInsights.share(e, parentBytes = 1000)).isWithin(0.001f).of(0.25f)
+        assertThat(StorageInsights.share(e, parentBytes = 0)).isEqualTo(0f)
+    }
 }

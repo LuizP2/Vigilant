@@ -19,6 +19,8 @@ import com.vigilant.core.system.control.UnavailablePrivilegedController
 import com.vigilant.core.system.metrics.AndroidDeviceMetricsSource
 import com.vigilant.core.system.metrics.DeviceMetricsSource
 import dagger.Binds
+import com.vigilant.core.system.storage.AndroidStorageAccess
+import com.vigilant.core.system.storage.StorageAccess
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
@@ -35,5 +37,6 @@ abstract class SystemModule {
     @Binds internal abstract fun privileged(impl: UnavailablePrivilegedController): PrivilegedController
     @Binds internal abstract fun permissions(impl: AndroidPermissionSource): PermissionSource
     @Binds internal abstract fun focus(impl: AndroidFocusController): FocusController
+    @Binds internal abstract fun storage(impl: AndroidStorageAccess): StorageAccess
     @Binds internal abstract fun launcher(impl: AndroidAppLauncher): AppLauncher
 }
