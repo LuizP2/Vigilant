@@ -42,9 +42,8 @@ class PresetShortcuts @Inject constructor(
         const val EXTRA_PRESET_ID = "preset_id"
         private const val MAX_SHORTCUTS = 4
 
-        fun applyIntent(context: Context, presetId: Long) = Intent(context, MainActivity::class.java)
+        fun applyIntent(context: Context, presetId: Long) = Intent(context, PresetShortcutActivity::class.java)
             .setAction(ACTION_APPLY)
             .putExtra(EXTRA_PRESET_ID, presetId)
-            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
     }
 }
