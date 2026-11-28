@@ -6,6 +6,7 @@ import com.vigilant.core.model.KillMode
 import com.vigilant.core.model.KillResult
 import com.vigilant.core.model.PrivilegeStatus
 import com.vigilant.core.system.apps.PackageSource
+import com.vigilant.core.system.apps.UsageSource
 import com.vigilant.core.system.control.PrivilegedController
 import com.vigilant.core.system.control.ProcessController
 import kotlinx.coroutines.flow.first
@@ -18,6 +19,7 @@ class KillAppUseCase @Inject constructor(
     private val rules: RuleRepository,
     private val processes: ProcessRepository,
     private val packages: PackageSource,
+    private val usage: UsageSource,
 ) {
     suspend operator fun invoke(packageName: String, mode: KillMode = KillMode.FORCE_STOP): KillResult {
         if (packageName == packages.selfPackage || rules.observe(packageName).first().neverKill) {

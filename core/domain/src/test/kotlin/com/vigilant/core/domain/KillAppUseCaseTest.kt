@@ -16,6 +16,9 @@ import com.vigilant.core.model.ProcessSort
 import com.vigilant.core.system.apps.PackageMeta
 import com.vigilant.core.system.apps.PackageSource
 import com.vigilant.core.system.apps.StartupReceivers
+import com.vigilant.core.system.apps.UsageRecord
+import com.vigilant.core.system.apps.UsageSource
+import com.vigilant.core.model.UsageBucket
 import com.vigilant.core.system.control.PrivilegedController
 import com.vigilant.core.system.control.ProcessController
 import kotlinx.coroutines.flow.Flow
@@ -73,8 +76,16 @@ class KillAppUseCaseTest {
         override val selfPackage = "com.vigilant"
     }
 
+    private var onScreen: String? = null
+    private val usage = object : UsageSource {
+        override fun hasAccess() = true
+        override suspend fun recentApps(windowMs: Long) = emptyList<UsageRecord>()
+        override suspend fun dailyUsage(packageName: String, days: Int) = emptyList<UsageBucket>()
+        override suspend fun foregroundPackage() = onScreen
+    }
+
     private fun useCase(neverKill: Set<String> = emptySet()) =
-        KillAppUseCase(controller, noPrivilege, rules(neverKill), processes, packages)
+        KillAppUseCase(controller, noPrivilege, rules(neverKill), processes, packages, usage)
 
     @Test fun killsAndHidesUnprotectedApp() = runTest {
         assertThat(useCase()("com.app")).isEqualTo(KillResult.Killed("com.app"))
@@ -86,6 +97,14 @@ class KillAppUseCaseTest {
         assertThat(useCase(setOf("com.wa"))("com.wa")).isInstanceOf(KillResult.Protected::class.java)
         assertThat(useCase()("com.vigilant")).isInstanceOf(KillResult.Protected::class.java)
         assertThat(killed).isEmpty()
+    }
+
+    @Test fun neverKillsTheAppOnScreen() = runTest {
+        // A stale snapshot may still list the app in use as background; the live check wins.
+        onScreen = "com.game"
+        assertThat(useCase()("com.game")).isInstanceOf(KillResult.Protected::class.java)
+        assertThat(killed).isEmpty()
+        assertThat(marked).isEmpty()
     }
 
     @Test fun servicesOnlyNeedsPrivilege() = runTest {
