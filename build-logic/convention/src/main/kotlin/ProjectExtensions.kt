@@ -16,18 +16,15 @@ internal fun VersionCatalog.version(alias: String): String =
 
 internal fun VersionCatalog.lib(alias: String) = findLibrary(alias).get()
 
-/** Shared Android + Kotlin config used by every Android module. */
-internal fun Project.configureKotlinAndroid(extension: CommonExtension<*, *, *, *, *, *>) {
+/** Shared Android + Kotlin config used by every Android module (AGP 9: Kotlin is built in). */
+internal fun Project.configureKotlinAndroid(extension: CommonExtension) {
     extension.apply {
         compileSdk = libs.version("compileSdk").toInt()
-        defaultConfig {
-            minSdk = libs.version("minSdk").toInt()
-            testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        }
-        compileOptions {
-            sourceCompatibility = JavaVersion.VERSION_17
-            targetCompatibility = JavaVersion.VERSION_17
-        }
+        compileSdkMinor = libs.version("compileSdkMinor").toInt()
+        defaultConfig.minSdk = libs.version("minSdk").toInt()
+        defaultConfig.testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        compileOptions.sourceCompatibility = JavaVersion.VERSION_17
+        compileOptions.targetCompatibility = JavaVersion.VERSION_17
         testOptions.unitTests.isReturnDefaultValues = true
     }
     configureKotlin()

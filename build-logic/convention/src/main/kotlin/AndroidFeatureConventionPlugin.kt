@@ -14,7 +14,7 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
             add("implementation", project(":core:common"))
             add("implementation", project(":core:domain"))
             add("implementation", project(":core:designsystem"))
-            add("implementation", libs.lib("hilt-navigation-compose"))
+            add("implementation", libs.lib("hilt-lifecycle-viewmodel-compose"))
             add("implementation", libs.lib("navigation-compose"))
             add("implementation", libs.lib("lifecycle-runtime-compose"))
             add("implementation", libs.lib("lifecycle-viewmodel-compose"))

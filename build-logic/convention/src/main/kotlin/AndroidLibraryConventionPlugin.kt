@@ -1,4 +1,4 @@
-import com.android.build.gradle.LibraryExtension
+import com.android.build.api.dsl.LibraryExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
@@ -6,8 +6,8 @@ import org.gradle.kotlin.dsl.dependencies
 
 class AndroidLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
+        // AGP 9 compiles Kotlin itself: no org.jetbrains.kotlin.android plugin.
         pluginManager.apply("com.android.library")
-        pluginManager.apply("org.jetbrains.kotlin.android")
         extensions.configure<LibraryExtension> {
             configureKotlinAndroid(this)
             // Namespace derived from the module path: :core:data -> com.vigilant.core.data

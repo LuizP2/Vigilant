@@ -1,29 +1,31 @@
 [versions]
-agp = "8.11.1"
-kotlin = "2.1.21"
-ksp = "2.1.21-2.0.1"
-hilt = "2.56.2"
-androidxHilt = "1.2.0"
-coreKtx = "1.16.0"
-activityCompose = "1.10.1"
-composeBom = "2025.06.01"
-lifecycle = "2.9.1"
-navigation = "2.9.1"
-room = "2.7.2"
-paging = "3.3.6"
-datastore = "1.1.7"
-work = "2.10.2"
-coroutines = "1.10.2"
-serialization = "1.8.1"
-splashscreen = "1.0.1"
+agp = "9.5.3"
+kotlin = "2.4.21"
+ksp = "2.3.14"
+hilt = "2.60.1"
+androidxHilt = "1.4.0"
+coreKtx = "1.19.1"
+activityCompose = "1.13.0"
+composeBom = "2026.11.01"
+lifecycle = "2.11.1"
+navigation = "2.10.2"
+room = "2.8.5"
+paging = "3.5.3"
+datastore = "1.3.0"
+work = "2.12.0"
+coroutines = "1.11.0"
+serialization = "1.13.0"
+splashscreen = "1.2.0"
 profileinstaller = "1.4.1"
 junit = "4.13.2"
 truth = "1.4.4"
 shizuku = "13.1.5"
-robolectric = "4.14.1"
-roborazzi = "1.43.0"
+robolectric = "4.18.1"
+roborazzi = "1.79.0"
 
-compileSdk = "35"
+compileSdk = "37"
+# Android 37 has minor SDK releases; Compose 1.13 needs 37.1.
+compileSdkMinor = "1"
 targetSdk = "35"
 minSdk = "26"
 
@@ -49,7 +51,7 @@ navigation-compose = { module = "androidx.navigation:navigation-compose", versio
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
 hilt-android-testing = { module = "com.google.dagger:hilt-android-testing", version.ref = "hilt" }
 hilt-compiler = { module = "com.google.dagger:hilt-android-compiler", version.ref = "hilt" }
-hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "androidxHilt" }
+hilt-lifecycle-viewmodel-compose = { module = "androidx.hilt:hilt-lifecycle-viewmodel-compose", version.ref = "androidxHilt" }
 hilt-work = { module = "androidx.hilt:hilt-work", version.ref = "androidxHilt" }
 hilt-androidx-compiler = { module = "androidx.hilt:hilt-compiler", version.ref = "androidxHilt" }
 
@@ -93,7 +95,6 @@ ksp-gradlePlugin = { module = "com.google.devtools.ksp:com.google.devtools.ksp.g
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

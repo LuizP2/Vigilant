@@ -95,7 +95,7 @@ A única conexão de rede é a consulta de releases públicas no GitHub, para at
 ## Arquitetura
 
 Projeto multi-módulo com convention plugins (`build-logic/`) e version catalog (`gradle/libs.versions.toml`).
-Hilt, Room + Paging 3, DataStore, WorkManager, Navigation type-safe e Compose Material 3.
+Hilt, Room + Paging 3, DataStore, WorkManager, Navigation type-safe e Compose Material 3, sobre AGP 9 / Gradle 9 / Kotlin 2.4.
 
 ```mermaid
 graph TD
@@ -137,7 +137,7 @@ A suíte tem testes unitários, de **integração** (grafo real do Hilt, Room em
 Android trocadas por fakes), de **UI** com ViewModels reais, **screenshots** (Roborazzi) e de **migração do banco**.
 O CI roda tudo em cada push e PR.
 
-Requisitos: JDK 17+ e Android SDK 35.
+Requisitos: JDK 17+ e Android SDK com a plataforma **37.1** (`compileSdk 37`, `compileSdkMinor 1`). Build com Gradle 9 e Android Gradle Plugin 9 (Kotlin embutido no AGP); o `./gradlew` baixa a versão certa do Gradle.
 
 ```bash
 ./gradlew testDebugUnitTest :core:model:test   # suíte completa
