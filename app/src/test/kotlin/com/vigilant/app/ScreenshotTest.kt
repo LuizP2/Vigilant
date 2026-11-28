@@ -43,6 +43,7 @@ import com.vigilant.feature.processes.ProcessesScreen
 import com.vigilant.feature.processes.ProcessesUiState
 import com.vigilant.feature.processes.Toast
 import com.vigilant.feature.settings.SettingsScreen
+import com.vigilant.feature.settings.ShizukuGuide
 import com.vigilant.feature.storage.StorageScreen
 import com.vigilant.feature.storage.StorageTab
 import com.vigilant.core.model.StorageEntry
@@ -51,6 +52,8 @@ import com.vigilant.core.model.StorageScanSummary
 import com.vigilant.app.navigation.BottomBar
 import com.vigilant.app.navigation.TopLevelDestination
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Spacer
 import com.vigilant.feature.presets.EditorState
 import com.vigilant.feature.presets.PresetEditorScreen
@@ -267,5 +270,12 @@ class ScreenshotTest {
 
     @Test fun bottomBar() = shot("bottom-bar") {
         Column { Spacer(Modifier.weight(1f)); BottomBar(TopLevelDestination.STORAGE) {} }
+    }
+
+    @Test @Config(qualifiers = "w390dp-h1700dp-xxhdpi")
+    fun shizukuGuide() = shot("shizuku-guide") {
+        Column(Modifier.padding(20.dp)) {
+            ShizukuGuide(status = PrivilegeStatus.NOT_RUNNING, onInstall = {}, onDeveloperOptions = {}, onDone = {})
+        }
     }
 }

@@ -2,6 +2,10 @@ package com.vigilant.feature.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
+import com.vigilant.core.designsystem.component.ButtonTone
+import com.vigilant.core.designsystem.component.VigilantIconButton
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,7 +28,7 @@ import com.vigilant.core.model.SystemTweaksState
 
 /** Shizuku row of the permissions card: one clear next step for each state. */
 @Composable
-internal fun ShizukuRow(status: PrivilegeStatus, onInstall: () -> Unit, onOpen: () -> Unit, onAuthorize: () -> Unit) {
+internal fun ShizukuRow(status: PrivilegeStatus, onInstall: () -> Unit, onOpen: () -> Unit, onAuthorize: () -> Unit, onInfo: () -> Unit) {
     val c = Vigilant.colors
     val granted = status == PrivilegeStatus.GRANTED
     SettingRow(
@@ -44,11 +48,14 @@ internal fun ShizukuRow(status: PrivilegeStatus, onInstall: () -> Unit, onOpen: 
             )
         },
     ) {
-        when (status) {
-            PrivilegeStatus.UNAVAILABLE -> VigilantButton("Instalar", onInstall, height = 36.dp)
-            PrivilegeStatus.NOT_RUNNING -> VigilantButton("Abrir", onOpen, height = 36.dp)
-            PrivilegeStatus.NOT_GRANTED -> VigilantButton("Autorizar", onAuthorize, height = 36.dp)
-            PrivilegeStatus.GRANTED -> Unit
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            VigilantIconButton(VigilantIcons.Info, "O que é o Shizuku?", onInfo, tone = ButtonTone.Ghost, iconSize = 20.dp)
+            when (status) {
+                PrivilegeStatus.UNAVAILABLE -> VigilantButton("Instalar", onInstall, height = 36.dp)
+                PrivilegeStatus.NOT_RUNNING -> VigilantButton("Abrir", onOpen, height = 36.dp)
+                PrivilegeStatus.NOT_GRANTED -> VigilantButton("Autorizar", onAuthorize, height = 36.dp)
+                PrivilegeStatus.GRANTED -> Unit
+            }
         }
     }
 }

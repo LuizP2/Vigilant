@@ -52,6 +52,7 @@ object VigilantIcons {
     val Folder = icon("Folder", "M3 7a2 2 0 0 1 2 -2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2H5a2 2 0 0 1 -2 -2z")
     val File = icon("File", "M14 3H7a2 2 0 0 0 -2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2V8z", "M14 3v5h5")
     val Chevron = icon("Chevron", "M9 6l6 6 -6 6")
+    val Info = icon("Info", "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0", "M12 16v-4", "M12 8h.01")
     val Modes = icon("Modes", "M12 3l1.9 5.8 5.8 1.9 -5.8 1.9L12 18.4l-1.9 -5.8 -5.8 -1.9 5.8 -1.9z")
 
     private fun icon(name: String, vararg paths: String, width: Float = 2f): ImageVector =

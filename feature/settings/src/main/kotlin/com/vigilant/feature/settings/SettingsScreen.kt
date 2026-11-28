@@ -75,6 +75,8 @@ fun SettingsRoute(viewModel: SettingsViewModel = hiltViewModel()) {
     val update by viewModel.updateState.collectAsStateWithLifecycle()
     val tweaks by viewModel.tweaks.collectAsStateWithLifecycle()
     var picker by rememberSaveable { mutableStateOf(false) }
+    var shizukuGuide by rememberSaveable { mutableStateOf(false) }
+    val openShizukuDownload = { context.startActivity(SystemIntents.url(SystemIntents.SHIZUKU_DOWNLOAD)) }
     val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { viewModel.refreshPermissions() }
 
     LifecycleResumeEffect(Unit) {
@@ -112,9 +114,10 @@ fun SettingsRoute(viewModel: SettingsViewModel = hiltViewModel()) {
         shizuku = {
             ShizukuRow(
                 status = permissions.privileged,
-                onInstall = { context.startActivity(SystemIntents.url(SystemIntents.SHIZUKU_DOWNLOAD)) },
+                onInstall = openShizukuDownload,
                 onOpen = { context.packageManager.getLaunchIntentForPackage(SystemIntents.SHIZUKU_PACKAGE)?.let(context::startActivity) },
                 onAuthorize = viewModel::requestShizuku,
+                onInfo = { shizukuGuide = true },
             )
         },
         advanced = {
@@ -139,6 +142,15 @@ fun SettingsRoute(viewModel: SettingsViewModel = hiltViewModel()) {
             )
         },
     )
+
+    if (shizukuGuide) {
+        ShizukuGuideSheet(
+            status = permissions.privileged,
+            onInstall = openShizukuDownload,
+            onDeveloperOptions = { runCatching { context.startActivity(SystemIntents.developerOptions()) } },
+            onDismiss = { shizukuGuide = false },
+        )
+    }
 
     if (picker) {
         AppPickerSheet(

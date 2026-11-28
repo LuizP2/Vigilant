@@ -23,6 +23,9 @@ object SystemIntents {
     fun allFilesAccess(selfPackage: String) =
         Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$selfPackage")).newTask()
 
+    /** Opens Developer options (only works once they are enabled). */
+    fun developerOptions() = Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).newTask()
+
     fun url(url: String) = Intent(Intent.ACTION_VIEW, Uri.parse(url)).newTask()
 
     const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"

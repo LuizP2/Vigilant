@@ -43,6 +43,8 @@ class ShizukuUiIntegrationTest : IntegrationTest() {
         condition()
     }
     private fun waitForText(text: String) = waitUntil { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitForTextContaining(text: String) =
+        waitUntil { compose.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
 
     @Test fun settingsAsksShizukuForPermission() {
         shell.state = PrivilegeStatus.NOT_GRANTED
@@ -63,11 +65,11 @@ class ShizukuUiIntegrationTest : IntegrationTest() {
         compose.onNodeWithContentDescription("O que é o Shizuku?").performScrollTo().performClick()
 
         waitForText("O que é o Shizuku?")
-        waitForText("Como ativar")
-        waitForText("Depuração sem fio")
+        waitForTextContaining("Como ativar")
+        waitForTextContaining("Depuração sem fio")
         waitForText("É seguro?")
         compose.onNodeWithText("Entendi").performScrollTo().performClick()
-        waitUntil { compose.onAllNodes(hasText("Como ativar")).fetchSemanticsNodes().isEmpty() }
+        waitUntil { compose.onAllNodes(hasText("Como ativar", substring = true)).fetchSemanticsNodes().isEmpty() }
     }
 
     @Test fun detailsStopsASingleServiceWhenAuthorised() {

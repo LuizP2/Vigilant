@@ -60,7 +60,7 @@ Depois disso, novas versões chegam pelo próprio app: **Ajustes › Atualizaç�
 - Atualização dentro do app.
 
 ### Com Shizuku (ADB, sem root)
-Instale e inicie o Shizuku (pela "Depuração sem fio") e autorize o Vigilant em **Ajustes › Permissões**. Isso libera:
+Instale e inicie o Shizuku (pela "Depuração sem fio") e autorize o Vigilant em **Ajustes › Permissões**. Nunca usou o Shizuku? O botão **ⓘ** ao lado dele abre um guia passo a passo: o que é, como ativar sem computador e por que é seguro. Isso libera:
 - **CPU % e RAM de cada app**, com ordenação por CPU e por RAM;
 - **parada forçada real** e **parar um serviço específico**;
 - **restrição de segundo plano aplicada pelo próprio Android** (`appops RUN_ANY_IN_BACKGROUND`), em vez de encerrar o app repetidamente;
