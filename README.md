@@ -49,7 +49,8 @@ o modo entra na hora, e quando saio tudo volta ao normal em 10 s. Pular de um ap
 Se você ligou um modo na mão, a ativação automática não mexe nele. Tem um interruptor geral na tela Modos para desligar tudo isso.
 
 Os modos ainda têm boosters, que são desfeitos quando o modo sai: pausar a sincronização de contas (Gmail, Drive, backups)
-e deixar as animações mais rápidas ou desligadas (essa precisa do Shizuku).
+e deixar as animações mais rápidas ou desligadas (essa precisa do Shizuku). O modo Bateria também liga a
+economia de energia do próprio Android (com o Shizuku; sem ele, o app avisa para você ligar).
 
 Ao ativar um modo, o app guarda seus ajustes atuais, e ao desativar ele os devolve. Os modos também aparecem como
 atalho quando você segura o ícone do app.
@@ -68,6 +69,17 @@ O índice fica salvo, então navegar é instantâneo e o último resultado já a
 
 Lista os apps que ligam junto com o aparelho ou acordam sozinhos (quando muda a rede, quando conecta o carregador,
 quando desbloqueia...). Cada um tem um impacto estimado, e dá para desativar de uma vez os de impacto alto.
+
+### Junto com a economia de energia do Android
+
+O Vigilant não tenta competir com a economia de energia do celular. Enquanto ela estiver ligada, ele pausa as
+limpezas automáticas (ao bloquear a tela e o limite de apps em cache) e o Doze forçado, porque o Android já está
+segurando o segundo plano. A limpeza que você pede na mão continua funcionando.
+
+Em Ajustes › Modos do Android dá para ver se ela está ligada e ligar ou desligar ali mesmo (com o Shizuku; sem ele,
+o botão abre a página do Android). Um modo só desfaz o que ele mesmo mudou: se a economia já estava ligada antes, ou se
+você desligou no meio, ele não mexe. E o modo Jogo nunca desliga a economia por conta própria, só avisa que ela pode
+limitar o desempenho.
 
 ### Ajustes
 

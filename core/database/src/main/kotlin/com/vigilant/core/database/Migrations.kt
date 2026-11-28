@@ -61,4 +61,8 @@ internal val MIGRATION_4_5_SQL = listOf(
     "CREATE INDEX IF NOT EXISTS `index_preset_trigger_app_preset_id` ON `preset_trigger_app` (`preset_id`)",
 )
 
-internal val MIGRATION_5_6_SQL = emptyList<String>()
+internal val MIGRATION_5_6_SQL = listOf(
+    "ALTER TABLE `preset` ADD COLUMN `battery_saver` INTEGER NOT NULL DEFAULT 0",
+    // The built-in battery mode now turns on the phone's own saver too; user presets stay as they were.
+    "UPDATE `preset` SET `battery_saver` = 1 WHERE `built_in` = 1 AND `icon` = 'BATTERY'",
+)

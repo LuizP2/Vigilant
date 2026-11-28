@@ -39,6 +39,9 @@ class BatterySaverUseCase @Inject constructor(
     private val power: com.vigilant.core.system.control.PowerModeSource,
     private val privileged: PrivilegedController,
 ) {
-    val state: kotlinx.coroutines.flow.Flow<Boolean> = kotlinx.coroutines.flow.flowOf(false)
-    suspend fun set(enabled: Boolean): Boolean = false
+    val state: kotlinx.coroutines.flow.Flow<Boolean> = power.batterySaverChanges
+
+    /** false without Shizuku: the screen then opens the system battery saver page instead. */
+    suspend fun set(enabled: Boolean): Boolean =
+        privileged.status() == PrivilegeStatus.GRANTED && privileged.setBatterySaver(enabled)
 }

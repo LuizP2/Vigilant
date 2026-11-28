@@ -36,7 +36,17 @@ class SettingsViewModel @Inject constructor(
     apps: AppRepository,
     private val updates: UpdateRepository,
     private val tweaksUseCase: com.vigilant.core.domain.SystemTweaksUseCase,
+    private val batterySaverUseCase: com.vigilant.core.domain.BatterySaverUseCase,
 ) : ViewModel() {
+
+    /** Live state of the phone's battery saver (quick settings tile, schedules, modes). */
+    val batterySaver: StateFlow<Boolean> = batterySaverUseCase.state
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    /** [onUnsupported] runs when it can't be flipped from here (no Shizuku). */
+    fun setBatterySaver(enabled: Boolean, onUnsupported: () -> Unit) = viewModelScope.launch {
+        if (!batterySaverUseCase.set(enabled)) onUnsupported()
+    }
 
     val settings: StateFlow<UserSettings> = repo.settings
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UserSettings())

@@ -192,6 +192,14 @@ fun PresetEditorScreen(
                             VigilantSwitch(p.pauseSync, { v -> onEdit { it.copy(pauseSync = v) } }, "Pausar sincronização de contas")
                         }
                         RowDivider()
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text("Ligar a economia de energia do Android", style = MaterialTheme.typography.bodyLarge, color = c.text)
+                                Text("Liga a do próprio celular (com o Shizuku) e desliga ao sair, se foi o modo que ligou", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                            }
+                            VigilantSwitch(p.batterySaver, { v -> onEdit { it.copy(batterySaver = v) } }, "Ligar a economia de energia do Android")
+                        }
+                        RowDivider()
                         ChoiceRow(
                             "Animações (Shizuku)",
                             listOf<Pair<Float?, String>>(null to "Manter", 1f to "Normal", 0.5f to "Rápidas", 0f to "Desligadas"),

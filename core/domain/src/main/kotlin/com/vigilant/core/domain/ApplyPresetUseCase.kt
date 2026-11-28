@@ -5,10 +5,12 @@ import com.vigilant.core.data.repository.SettingsRepository
 import com.vigilant.core.model.ActiveMode
 import com.vigilant.core.model.LaunchTarget
 import com.vigilant.core.model.Preset
+import com.vigilant.core.model.PresetIcon
 import com.vigilant.core.model.PresetResult
 import com.vigilant.core.model.PrivilegeStatus
 import com.vigilant.core.system.control.AppLauncher
 import com.vigilant.core.system.control.FocusController
+import com.vigilant.core.system.control.PowerModeSource
 import com.vigilant.core.system.control.PrivilegedController
 import com.vigilant.core.system.control.SyncController
 import kotlinx.coroutines.flow.first
@@ -28,6 +30,7 @@ class ApplyPresetUseCase @Inject constructor(
     private val sync: SyncController,
     private val privileged: PrivilegedController,
     private val restore: ModeRestorer,
+    private val power: PowerModeSource,
 ) {
     /**
      * @param launch open the preset's target app (never when triggered automatically by another app).
@@ -41,6 +44,13 @@ class ApplyPresetUseCase @Inject constructor(
         if (previous != null) restore(previous, keepSnapshot = true)
 
         val shizuku = privileged.status() == PrivilegeStatus.GRANTED
+        // The phone's battery saver: turned on only when it is off, never turned off by a mode.
+        val saverOn = power.isBatterySaverOn()
+        val turnedSaverOn = preset.batterySaver && !saverOn && shizuku && privileged.setBatterySaver(true)
+        if (preset.batterySaver && !saverOn && !turnedSaverOn) warnings += "Ligue a economia de energia do Android ou conecte o Shizuku"
+        if (saverOn && !preset.batterySaver && preset.icon == PresetIcon.GAME) {
+            warnings += "A economia de energia do Android está ligada e pode limitar o desempenho"
+        }
         val snapshot = ActiveMode(
             presetId = preset.id,
             presetName = preset.name,
@@ -50,6 +60,7 @@ class ApplyPresetUseCase @Inject constructor(
             previousMasterSync = previous?.previousMasterSync ?: sync.isMasterSyncOn().takeIf { preset.pauseSync },
             previousAnimationScale = previous?.previousAnimationScale
                 ?: if (preset.animationScale != null && shizuku) privileged.tweaks()?.animationScale else null,
+            previousBatterySaver = previous?.previousBatterySaver ?: false.takeIf { turnedSaverOn },
         )
         presets.setActive(snapshot)
         settings.update { it.applying(preset) }
@@ -77,12 +88,13 @@ class ApplyPresetUseCase @Inject constructor(
     private fun Preset.launchPackage() = (launch as? LaunchTarget.App)?.packageName
 }
 
-/** Puts back everything a mode changed: settings it controls, Do Not Disturb, sync and animations. */
+/** Puts back everything a mode changed: settings it controls, Do Not Disturb, sync, animations and battery saver. */
 class ModeRestorer @Inject constructor(
     private val settings: SettingsRepository,
     private val focus: FocusController,
     private val sync: SyncController,
     private val privileged: PrivilegedController,
+    private val power: PowerModeSource,
 ) {
     suspend operator fun invoke(mode: ActiveMode, keepSnapshot: Boolean = false) {
         val prev = mode.previousSettings
@@ -91,6 +103,8 @@ class ModeRestorer @Inject constructor(
         mode.previousDoNotDisturb?.let { focus.setDoNotDisturb(it) }
         mode.previousMasterSync?.let { runCatching { sync.setMasterSyncEnabled(it) } }
         mode.previousAnimationScale?.let { privileged.setAnimationScale(it) }
+        // Only what the mode changed, and only if the user has not already put it back themselves.
+        mode.previousBatterySaver?.let { prev -> if (power.isBatterySaverOn() != prev) privileged.setBatterySaver(prev) }
     }
 }
 

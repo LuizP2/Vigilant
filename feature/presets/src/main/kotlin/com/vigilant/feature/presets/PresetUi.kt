@@ -57,6 +57,7 @@ fun Preset.summary(): List<String> = buildList {
     backgroundLimit?.let { if (it != BackgroundLimit.DEFAULT) add("até ${it.label()} em cache") }
     profile?.let { add("Perfil ${it.label()}") }
     if (pauseSync) add("pausa sincronização")
+    if (batterySaver) add("liga a economia de energia")
     animationScale?.let { add(if (it == 0f) "sem animações" else if (it < 1f) "animações rápidas" else "animações normais") }
     when (val l = launch) {
         LaunchTarget.Camera -> add("abre a Câmera")

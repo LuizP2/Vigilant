@@ -205,6 +205,7 @@ class ScreenshotTest {
             exceptions = exceptions,
             onProfile = {}, onAutomation = { _, _ -> }, onLimit = {}, onCpuStep = {}, onRemoveException = {},
             onAddException = {}, onUsageAccess = {}, onNotifications = {}, onOverlay = {},
+            nativeModes = { com.vigilant.feature.settings.NativeModesCard(batterySaver = true, granted = false, onBatterySaver = {}) },
         )
     }
 

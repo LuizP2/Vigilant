@@ -20,8 +20,12 @@ class EnforcePoliciesUseCase @Inject constructor(
     private val processes: ProcessRepository,
     private val kill: KillAppUseCase,
     private val privileged: com.vigilant.core.system.control.PrivilegedController,
+    private val power: com.vigilant.core.system.control.PowerModeSource,
 ) {
     suspend operator fun invoke(trigger: PolicyTrigger): Int {
+        // The phone's battery saver already restricts the background: automatic kills and a forced
+        // Doze on top of it would only fight the system. Manual cleanup and boot rules still run.
+        if (trigger in AUTOMATIC && power.isBatterySaverOn()) return 0
         val s = settings.settings.first()
         val targets: Set<String> = when (trigger) {
             PolicyTrigger.BOOT -> rules.startupBlocked().toSet()
@@ -38,6 +42,8 @@ class EnforcePoliciesUseCase @Inject constructor(
         if (trigger == PolicyTrigger.SCREEN_OFF && s.deepDozeOnLock) privileged.forceDeepIdle()
         return killed
     }
+
+    private companion object { val AUTOMATIC = setOf(PolicyTrigger.SCREEN_OFF, PolicyTrigger.PERIODIC) }
 
     private suspend fun refreshed(block: suspend () -> List<String>): Set<String> {
         processes.refresh()

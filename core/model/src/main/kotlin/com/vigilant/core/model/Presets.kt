@@ -88,6 +88,7 @@ object DefaultPresets {
             name = "Bateria", icon = PresetIcon.BATTERY, builtIn = true,
             cleanBackground = true, idleMinutes = 10,
             profile = UsageProfile.ECONOMY, backgroundLimit = BackgroundLimit.TWO, floatingMonitor = false,
+            batterySaver = true,
         ),
     )
 }

@@ -74,6 +74,7 @@ fun SettingsRoute(viewModel: SettingsViewModel = hiltViewModel()) {
     val permissions by viewModel.permissions.collectAsStateWithLifecycle()
     val update by viewModel.updateState.collectAsStateWithLifecycle()
     val tweaks by viewModel.tweaks.collectAsStateWithLifecycle()
+    val batterySaver by viewModel.batterySaver.collectAsStateWithLifecycle()
     var picker by rememberSaveable { mutableStateOf(false) }
     var shizukuGuide by rememberSaveable { mutableStateOf(false) }
     val openShizukuDownload = { context.startActivity(SystemIntents.url(SystemIntents.SHIZUKU_DOWNLOAD)) }
@@ -126,6 +127,15 @@ fun SettingsRoute(viewModel: SettingsViewModel = hiltViewModel()) {
                 onOpen = { context.packageManager.getLaunchIntentForPackage(SystemIntents.SHIZUKU_PACKAGE)?.let(context::startActivity) },
                 onAuthorize = viewModel::requestShizuku,
                 onInfo = { shizukuGuide = true },
+            )
+        },
+        nativeModes = {
+            NativeModesCard(
+                batterySaver = batterySaver,
+                granted = permissions.privileged == PrivilegeStatus.GRANTED,
+                onBatterySaver = { on ->
+                    viewModel.setBatterySaver(on) { runCatching { context.startActivity(SystemIntents.batterySaver()) } }
+                },
             )
         },
         advanced = {
@@ -191,6 +201,7 @@ fun SettingsScreen(
     onTheme: (AppTheme) -> Unit = {},
     overlay: @Composable () -> Unit = {},
     shizuku: @Composable () -> Unit = {},
+    nativeModes: @Composable () -> Unit = {},
     advanced: @Composable () -> Unit = {},
     updates: @Composable () -> Unit = {},
 ) {
@@ -226,6 +237,9 @@ fun SettingsScreen(
                     }
                 }
             }
+        }
+        item {
+            Section("Modos do Android") { nativeModes() }
         }
         item {
             Section("Automação") {

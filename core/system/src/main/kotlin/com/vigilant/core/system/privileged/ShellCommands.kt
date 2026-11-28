@@ -35,7 +35,11 @@ object ShellCommands {
     fun setCachedAppsFreezer(enabled: Boolean) =
         "settings put global cached_apps_freezer ${if (enabled) "enabled" else "disabled"}"
 
-    fun setBatterySaver(enabled: Boolean, sdk: Int): String = ""
+    /** `cmd power set-mode` exists from Android 10; before it, the global setting drives the saver. */
+    fun setBatterySaver(enabled: Boolean, sdk: Int): String {
+        val v = if (enabled) 1 else 0
+        return if (sdk >= 29) "cmd power set-mode $v" else "settings put global low_power $v"
+    }
 
     private fun pkg(name: String): String {
         require(PACKAGE.matches(name)) { "Nome de pacote inválido: $name" }
