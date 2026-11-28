@@ -3,4 +3,5 @@
     <string name="monitor_channel_name">Monitor contínuo</string>
     <string name="alerts_channel_name">Alertas de uso</string>
     <string name="summary_channel_name">Resumos</string>
+    <string name="modes_channel_name">Modos automáticos</string>
 </resources>

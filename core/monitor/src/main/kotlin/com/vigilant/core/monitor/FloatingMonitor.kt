@@ -32,6 +32,7 @@ internal class FloatingMonitor(private val context: Context) {
     private var fpsEnabled = false
     private var metrics: Set<OverlayMetric> = UserSettings.DEFAULT_OVERLAY_METRICS
     private var position: OverlayPosition? = null
+    private var painted = false
 
     private val frameCallback = object : Choreographer.FrameCallback {
         override fun doFrame(frameTimeNanos: Long) {
@@ -47,16 +48,29 @@ internal class FloatingMonitor(private val context: Context) {
         }
     }
 
-    fun show(snapshot: DeviceSnapshot, metrics: Set<OverlayMetric>, position: OverlayPosition) {
+    fun show(snapshot: DeviceSnapshot, metrics: Set<OverlayMetric>, position: OverlayPosition, hot: Boolean = false) {
         if (!Settings.canDrawOverlays(context)) return hide()
         this.snapshot = snapshot
         this.metrics = metrics
         val v = view ?: create(position).also { view = it; this.position = position }
         if (position != this.position) move(v, position)
+        paint(v, hot)
         // Frame callbacks only run while FPS is actually displayed.
         val showFps = OverlayMetric.FPS in metrics
         if (showFps && !fpsEnabled) startFps() else if (!showFps && fpsEnabled) stopFps()
         render()
+    }
+
+    /** Red while overheating (≥ 70 °C), the normal green otherwise. */
+    private fun paint(v: TextView, hot: Boolean) {
+        if (hot == painted) return
+        val density = context.resources.displayMetrics.density
+        (v.background as? GradientDrawable)?.apply {
+            setColor(if (hot) 0xF0B3261E.toInt() else 0xE6111A15.toInt())
+            setStroke(density.toInt().coerceAtLeast(1), if (hot) 0xFFFFB4AB.toInt() else 0xFF3DDC84.toInt())
+        }
+        v.setTextColor(if (hot) 0xFFFFFFFF.toInt() else 0xFFE3F2E8.toInt())
+        painted = hot
     }
 
     private fun move(v: TextView, position: OverlayPosition) {
@@ -74,6 +88,7 @@ internal class FloatingMonitor(private val context: Context) {
     }
 
     fun hide() {
+        painted = false
         stopFps()
         view?.let { runCatching { wm.removeView(it) } }
         view = null

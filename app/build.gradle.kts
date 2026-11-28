@@ -12,8 +12,8 @@ android {
     namespace = "com.vigilant.app"
     defaultConfig {
         applicationId = "com.vigilant"
-        versionCode = 10
-        versionName = "1.7.0"
+        versionCode = 11
+        versionName = "1.8.0"
         // Releases are fetched from this GitHub repo; override with -Pvigilant.updateRepo=owner/repo
         val updateRepo = (project.findProperty("vigilant.updateRepo") as String?) ?: "LuizP2/Vigilant"
         buildConfigField("String", "UPDATE_REPO", "\"$updateRepo\"")

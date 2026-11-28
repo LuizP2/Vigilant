@@ -27,6 +27,7 @@ import javax.inject.Singleton
 class MonitorScheduler @Inject constructor(
     @ApplicationContext private val context: Context,
     private val settings: SettingsRepository,
+    private val presets: com.vigilant.core.data.repository.PresetRepository,
     private val notifications: Notifications,
     @ApplicationScope private val scope: CoroutineScope,
 ) {
@@ -39,11 +40,14 @@ class MonitorScheduler @Inject constructor(
             ExistingPeriodicWorkPolicy.KEEP,
             PeriodicWorkRequestBuilder<HistoryPruneWorker>(1, TimeUnit.DAYS).build(),
         )
-        settings.settings.distinctUntilChanged().onEach(::apply).launchIn(scope)
+        kotlinx.coroutines.flow.combine(settings.settings, presets.hasAppTriggers) { s, triggers -> s to triggers }
+            .distinctUntilChanged()
+            .onEach { (s, triggers) -> apply(s, triggers) }
+            .launchIn(scope)
     }
 
-    private fun apply(s: UserSettings) {
-        if (s.needsMonitorService) runCatching { MonitorService.start(context) } else MonitorService.stop(context)
+    private fun apply(s: UserSettings, hasAppTriggers: Boolean) {
+        if (s.needsMonitorService(hasAppTriggers)) runCatching { MonitorService.start(context) } else MonitorService.stop(context)
         toggle(s.dailySummary, DailySummaryWorker.NAME) {
             PeriodicWorkRequestBuilder<DailySummaryWorker>(1, TimeUnit.DAYS).build()
         }

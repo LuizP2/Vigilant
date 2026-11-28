@@ -64,7 +64,9 @@ internal class AndroidUsageSource @Inject constructor(
             }
     }
 
-    override suspend fun foregroundPackage(): String? = TODO()
+    override suspend fun foregroundPackage(): String? = withContext(io) {
+        if (!hasAccess()) null else currentForegroundPackage(clock.nowMs())
+    }
 
     override suspend fun dailyUsage(packageName: String, days: Int): List<UsageBucket> = withContext(io) {
         if (!hasAccess()) return@withContext emptyList()

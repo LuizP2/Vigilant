@@ -21,6 +21,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -35,7 +36,11 @@ class MonitorService : LifecycleService() {
     @Inject lateinit var enforce: EnforcePoliciesUseCase
     @Inject lateinit var notifications: Notifications
 
+    @Inject lateinit var autoMode: com.vigilant.core.domain.AutoModeUseCase
+    @Inject lateinit var presets: com.vigilant.core.data.repository.PresetRepository
+
     private val cpuAlert = CpuAlertDetector()
+    private val overheat = OverheatDetector()
     private lateinit var overlay: FloatingMonitor
     @Volatile private var current = UserSettings()
 
@@ -62,6 +67,23 @@ class MonitorService : LifecycleService() {
         ServiceCompat.startForeground(this, Notifications.MONITOR_ID, notifications.monitor("Iniciando…"), type)
         ContextCompat.registerReceiver(this, screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_SCREEN_ON) }, ContextCompat.RECEIVER_NOT_EXPORTED)
         lifecycleScope.launch { settings.settings.collectLatest { s -> current = s; sampleLoop(s) } }
+        lifecycleScope.launch {
+            kotlinx.coroutines.flow.combine(settings.settings, presets.hasAppTriggers) { s, t -> s.autoModes && t }
+                .distinctUntilChanged()
+                .collectLatest { watching -> if (watching) watchForegroundApp() else runCatching { autoMode.tick() } }
+        }
+    }
+
+    /** Turns presets on/off as their trigger apps come and go. Cheap: one usage-events query. */
+    private suspend fun watchForegroundApp() {
+        while (true) {
+            when (val event = runCatching { autoMode.tick() }.getOrNull()) {
+                is com.vigilant.core.domain.AutoModeEvent.Activated -> notifications.mode("Modo ${event.preset} ativado", "Aberto: ${event.app}")
+                is com.vigilant.core.domain.AutoModeEvent.Deactivated -> notifications.mode("Modo ${event.preset} desativado", "Ajustes restaurados")
+                null -> Unit
+            }
+            delay(FOREGROUND_POLL_MS)
+        }
     }
 
     private suspend fun sampleLoop(s: UserSettings) {
@@ -72,7 +94,11 @@ class MonitorService : LifecycleService() {
             if (cpuAlert.onSample(snap.timestampMs, snap.cpu.percent, s.cpuAlertPercent)) {
                 notifications.alert("Uso alto de CPU", "CPU acima de ${s.cpuAlertPercent}% há mais de 2 min (${Format.percent(snap.cpu.percent)})")
             }
-            if (s.floatingMonitor) overlay.show(snap, s.overlayMetrics, s.overlayPosition) else overlay.hide()
+            val temp = snap.thermal.cpuTemperatureC
+            if (overheat.onSample(temp)) {
+                notifications.alert("Superaquecimento: ${Format.celsius(temp)}", "Acima de 70 °C o desempenho cai. Pause, tire a capa ou pare de carregar até esfriar.")
+            }
+            if (s.floatingMonitor) overlay.show(snap, s.overlayMetrics, s.overlayPosition, hot = overheat.overheated) else overlay.hide()
             notifications.updateMonitor(OverlayText.format(snap, fps = null))
             if (elapsed >= ENFORCE_EVERY_MS) {
                 enforce(PolicyTrigger.PERIODIC)
@@ -93,6 +119,7 @@ class MonitorService : LifecycleService() {
     companion object {
         private const val SCREEN_OFF_GRACE_MS = 5 * 60_000L
         private const val ENFORCE_EVERY_MS = 60_000L
+        private const val FOREGROUND_POLL_MS = 2_000L
 
         fun start(context: Context) = ContextCompat.startForegroundService(context, Intent(context, MonitorService::class.java))
         fun stop(context: Context) = context.stopService(Intent(context, MonitorService::class.java))

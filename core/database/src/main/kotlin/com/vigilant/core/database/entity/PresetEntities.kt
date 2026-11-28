@@ -40,6 +40,8 @@ data class PresetEntity(
             backgroundLimit = p.backgroundLimit, floatingMonitor = p.floatingMonitor, doNotDisturb = p.doNotDisturb,
             launchTarget = when (val l = p.launch) { null -> null; LaunchTarget.Camera -> CAMERA; is LaunchTarget.App -> l.packageName },
             launchLabel = (p.launch as? LaunchTarget.App)?.label,
+            pauseSync = p.pauseSync,
+            animationScale = p.animationScale,
         )
     }
 }
@@ -71,8 +73,11 @@ data class PresetRow(
     @ColumnInfo(name = "launch_target") val launchTarget: String?,
     @ColumnInfo(name = "launch_label") val launchLabel: String?,
     @ColumnInfo(name = "keep_count") val keepCount: Int,
+    @ColumnInfo(name = "pause_sync") val pauseSync: Boolean,
+    @ColumnInfo(name = "animation_scale") val animationScale: Float?,
+    @ColumnInfo(name = "trigger_count") val triggerCount: Int,
 ) {
-    fun toModel(keep: List<InstalledApp> = emptyList()) = Preset(
+    fun toModel(keep: List<InstalledApp> = emptyList(), triggers: List<InstalledApp>? = null) = Preset(
         id = id, name = name, icon = icon, builtIn = builtIn, cleanBackground = cleanBackground,
         idleMinutes = idleMinutes, profile = profile, backgroundLimit = backgroundLimit,
         floatingMonitor = floatingMonitor, doNotDisturb = doNotDisturb,
@@ -83,6 +88,10 @@ data class PresetRow(
         },
         keepApps = keep,
         keepCount = if (keep.isEmpty()) keepCount else keep.size,
+        triggerApps = triggers.orEmpty(),
+        triggerCount = triggers?.size ?: triggerCount,
+        pauseSync = pauseSync,
+        animationScale = animationScale,
     )
 }
 

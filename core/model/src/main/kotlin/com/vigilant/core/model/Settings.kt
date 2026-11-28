@@ -48,7 +48,8 @@ data class UserSettings(
     /** Master switch: presets turn on by themselves when one of their apps opens. */
     val autoModes: Boolean = true,
 ) {
-    fun needsMonitorService(hasAppTriggers: Boolean): Boolean = needsMonitorService
+    /** Watching for trigger apps also needs the monitor running. */
+    fun needsMonitorService(hasAppTriggers: Boolean): Boolean = needsMonitorService || (autoModes && hasAppTriggers)
 
     /** Turning off the last remaining metric is ignored: an empty monitor would be useless. */
     fun withOverlayMetric(metric: OverlayMetric, enabled: Boolean): UserSettings {

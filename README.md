@@ -40,6 +40,8 @@ Depois disso, novas versões chegam pelo próprio app: **Ajustes › Atualizaç�
   - ligar/desligar o Não perturbe e o monitor flutuante;
   - limitar apps em cache e mudar o perfil;
   - abrir um app ou a câmera ao aplicar.
+- **Ativação automática por app**: cada modo tem seus apps de ativação (ex.: Free Fire liga o Jogo). Abrir o app aplica o modo na hora; sair dele restaura tudo em 10 s. Ir de um app de ativação para outro troca de modo. Modos ligados à mão nunca são tocados. Há um interruptor geral na tela Modos.
+- **Boosters** por modo, desfeitos ao sair: pausar a sincronização de contas (Gmail, Drive, backups) e animações rápidas ou desligadas (Shizuku).
 - Ativar salva seus ajustes; **Desativar restaura**.
 - Atalhos no ícone do app (pressione e segure).
 - **Limpeza rápida**: encerra apps fora do sistema parados há mais de 0/10/30/60 min e mostra a RAM liberada.
@@ -56,6 +58,7 @@ Depois disso, novas versões chegam pelo próprio app: **Ajustes › Atualizaç�
 
 ### Ajustes
 - **7 temas** das paletas do design: Verde Android, Azul, Roxo neon, Ciano tech, Âmbar, Magenta synthwave e Claro.
+- **Alerta de superaquecimento a 70 °C**: notificação única (rearma abaixo de 65 °C), e o monitor flutuante fica vermelho enquanto estiver quente.
 - Automações: encerrar ao bloquear, limpeza semanal, monitor flutuante, resumo diário, limite de apps em cache, alerta de CPU alta.
 - **Monitor flutuante personalizável**: escolha uma a uma o que ele mostra (CPU, RAM, temperatura, bateria e **FPS da tela**) e em qual das 8 posições da tela ele fica (cantos, centro de cima/baixo e laterais), com prévia ao vivo.
 - Atualização dentro do app.

@@ -48,4 +48,9 @@ internal val MIGRATION_3_4_SQL = listOf(
     "ALTER TABLE `app_snapshot` ADD COLUMN `memory_bytes` INTEGER",
 )
 
-internal val MIGRATION_4_5_SQL = listOf<String>()
+internal val MIGRATION_4_5_SQL = listOf(
+    "ALTER TABLE `preset` ADD COLUMN `pause_sync` INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE `preset` ADD COLUMN `animation_scale` REAL",
+    "CREATE TABLE IF NOT EXISTS `preset_trigger_app` (`package_name` TEXT NOT NULL, `preset_id` INTEGER NOT NULL, `label` TEXT NOT NULL, PRIMARY KEY(`package_name`), FOREIGN KEY(`preset_id`) REFERENCES `preset`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+    "CREATE INDEX IF NOT EXISTS `index_preset_trigger_app_preset_id` ON `preset_trigger_app` (`preset_id`)",
+)

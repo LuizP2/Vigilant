@@ -59,7 +59,7 @@ import com.vigilant.core.model.Preset
 import com.vigilant.core.model.PresetIcon
 import com.vigilant.core.model.UsageProfile
 
-private enum class PickerFor { KEEP, LAUNCH }
+private enum class PickerFor { KEEP, LAUNCH, TRIGGER }
 
 @Composable
 fun PresetEditorRoute(onDone: () -> Unit, viewModel: PresetEditorViewModel = hiltViewModel()) {
@@ -72,6 +72,8 @@ fun PresetEditorRoute(onDone: () -> Unit, viewModel: PresetEditorViewModel = hil
         onBack = onDone,
         onEdit = viewModel::edit,
         onRemoveKeep = viewModel::removeKeep,
+        onAddTrigger = { picker = PickerFor.TRIGGER },
+        onRemoveTrigger = viewModel::removeTrigger,
         onAddKeep = { picker = PickerFor.KEEP },
         onPickLaunchApp = { picker = PickerFor.LAUNCH },
         onSave = viewModel::save,
@@ -80,11 +82,18 @@ fun PresetEditorRoute(onDone: () -> Unit, viewModel: PresetEditorViewModel = hil
 
     picker?.let { target ->
         AppPickerSheet(
-            title = if (target == PickerFor.KEEP) "Manter aberto" else "Abrir ao aplicar",
+            title = when (target) {
+                PickerFor.KEEP -> "Manter aberto"
+                PickerFor.LAUNCH -> "Abrir ao aplicar"
+                PickerFor.TRIGGER -> "Ativar este modo ao abrir"
+            },
             apps = viewModel.pickable.collectAsLazyPagingItems(),
             onPick = { app ->
-                if (target == PickerFor.KEEP) viewModel.addKeep(app)
-                else viewModel.edit { it.copy(launch = LaunchTarget.App(app.packageName, app.label)) }
+                when (target) {
+                    PickerFor.KEEP -> viewModel.addKeep(app)
+                    PickerFor.LAUNCH -> viewModel.edit { it.copy(launch = LaunchTarget.App(app.packageName, app.label)) }
+                    PickerFor.TRIGGER -> viewModel.addTrigger(app)
+                }
                 picker = null
             },
             onDismiss = { picker = null },
@@ -99,6 +108,8 @@ fun PresetEditorScreen(
     onBack: () -> Unit,
     onEdit: ((Preset) -> Preset) -> Unit,
     onRemoveKeep: (InstalledApp) -> Unit,
+    onAddTrigger: () -> Unit = {},
+    onRemoveTrigger: (InstalledApp) -> Unit = {},
     onAddKeep: () -> Unit,
     onPickLaunchApp: () -> Unit,
     onSave: () -> Unit,
@@ -123,6 +134,20 @@ fun PresetEditorScreen(
                     VigilantTextField(p.name, { name -> onEdit { it.copy(name = name.take(30)) } }, "Nome do modo", isError = state.nameError)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PresetIcon.entries.forEach { icon -> IconChoice(icon, p.icon == icon) { onEdit { it.copy(icon = icon) } } }
+                    }
+                }
+            }
+            item {
+                Section("Ativar ao abrir") {
+                    VigilantCard(spacing = 10.dp) {
+                        Text(
+                            "Quando um destes apps abrir, o modo liga sozinho; ao sair dele, tudo volta em 10 s.",
+                            style = MaterialTheme.typography.bodySmall, color = c.textSecondary,
+                        )
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            p.triggerApps.forEach { app -> RemovableChip(app.label, "Remover ${app.label} da ativação") { onRemoveTrigger(app) } }
+                            DashedAddChip("+ Adicionar app de ativação", onAddTrigger)
+                        }
                     }
                 }
             }
@@ -159,6 +184,20 @@ fun PresetEditorScreen(
                         RowDivider()
                         TriStateRow("Monitor flutuante", p.floatingMonitor) { v -> onEdit { it.copy(floatingMonitor = v) } }
                         RowDivider()
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text("Pausar sincronização de contas", style = MaterialTheme.typography.bodyLarge, color = c.text)
+                                Text("Gmail, Drive e backups param de sincronizar em segundo plano enquanto o modo estiver ativo", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                            }
+                            VigilantSwitch(p.pauseSync, { v -> onEdit { it.copy(pauseSync = v) } }, "Pausar sincronização de contas")
+                        }
+                        RowDivider()
+                        ChoiceRow(
+                            "Animações (Shizuku)",
+                            listOf<Pair<Float?, String>>(null to "Manter", 1f to "Normal", 0.5f to "Rápidas", 0f to "Desligadas"),
+                            p.animationScale,
+                        ) { v -> onEdit { it.copy(animationScale = v) } }
+                        RowDivider()
                         ChoiceRow(
                             "Apps em cache",
                             listOf<Pair<BackgroundLimit?, String>>(null to "Manter") + BackgroundLimit.entries.map { it to it.label() },
@@ -181,7 +220,7 @@ fun PresetEditorScreen(
                             style = MaterialTheme.typography.bodyLarge, color = c.text,
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            VigilantButton("Escolher app", onPickLaunchApp, tone = ButtonTone.Outline, height = 40.dp, modifier = Modifier.weight(1f))
+                            VigilantButton("Um app", onPickLaunchApp, tone = ButtonTone.Outline, height = 40.dp, modifier = Modifier.weight(1f))
                             VigilantButton("Câmera", { onEdit { it.copy(launch = LaunchTarget.Camera) } }, tone = ButtonTone.Outline, height = 40.dp, modifier = Modifier.weight(1f))
                             VigilantButton("Nada", { onEdit { it.copy(launch = null) } }, tone = ButtonTone.Outline, height = 40.dp, modifier = Modifier.weight(1f))
                         }

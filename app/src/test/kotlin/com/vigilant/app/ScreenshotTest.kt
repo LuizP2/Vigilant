@@ -220,13 +220,16 @@ class ScreenshotTest {
         )
     }
 
-    @Test fun presetEditor() = shot("preset-editor") {
+    @Test @Config(qualifiers = "w390dp-h1900dp-xxhdpi")
+    fun presetEditor() = shot("preset-editor") {
         PresetEditorScreen(
             state = EditorState(
                 draft = Preset(
                     id = 9, name = "Treino", icon = PresetIcon.MUSIC, idleMinutes = 10, doNotDisturb = true,
                     keepApps = listOf(InstalledApp("sp", "Spotify", false), InstalledApp("wa", "WhatsApp", false)),
                     launch = LaunchTarget.App("mf", "Mi Fitness"),
+                    triggerApps = listOf(InstalledApp("com.strava", "Strava", false)),
+                    pauseSync = true, animationScale = 0.5f,
                 ),
                 loading = false, isNew = false,
             ),

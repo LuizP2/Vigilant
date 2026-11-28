@@ -43,7 +43,12 @@ class PresetsViewModel @Inject constructor(
     private val applyPreset: ApplyPresetUseCase,
     private val deactivate: DeactivateModeUseCase,
     private val quickClean: QuickCleanUseCase,
+    private val settings: com.vigilant.core.data.repository.SettingsRepository,
 ) : ViewModel() {
+    val autoModes: StateFlow<Boolean> = settings.settings.map { it.autoModes }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
+    fun setAutoModes(enabled: Boolean) = viewModelScope.launch { settings.update { it.copy(autoModes = enabled) } }
 
     private val _state = MutableStateFlow(PresetsUiState())
     val state: StateFlow<PresetsUiState> = _state.asStateFlow()

@@ -53,6 +53,12 @@ class PresetEditorViewModel @Inject constructor(
         if (p.keepApps.any { it.packageName == app.packageName }) p else p.copy(keepApps = p.keepApps + app)
     }
 
+    fun addTrigger(app: InstalledApp) = edit { p ->
+        if (p.triggerApps.any { it.packageName == app.packageName }) p else p.copy(triggerApps = p.triggerApps + app)
+    }
+
+    fun removeTrigger(app: InstalledApp) = edit { p -> p.copy(triggerApps = p.triggerApps.filterNot { it.packageName == app.packageName }) }
+
     fun removeKeep(app: InstalledApp) = edit { p -> p.copy(keepApps = p.keepApps.filterNot { it.packageName == app.packageName }) }
 
     fun save() {

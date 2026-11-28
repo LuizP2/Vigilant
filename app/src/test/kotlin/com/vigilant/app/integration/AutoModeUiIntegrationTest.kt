@@ -57,7 +57,7 @@ class AutoModeUiIntegrationTest : IntegrationTest() {
             }
         }
 
-        waitForText("Ativar ao abrir")
+        waitForText("+ Adicionar app de ativação") // section titles render in caps, so wait on its own button
         compose.onNodeWithText("+ Adicionar app de ativação").performScrollTo().performClick()
         waitForText("Free Fire")
         compose.onNodeWithText("Free Fire").performClick()

@@ -25,6 +25,7 @@ class Notifications @Inject constructor(
                 NotificationChannel(MONITOR, context.getString(R.string.monitor_channel_name), NotificationManager.IMPORTANCE_MIN),
                 NotificationChannel(ALERTS, context.getString(R.string.alerts_channel_name), NotificationManager.IMPORTANCE_HIGH),
                 NotificationChannel(SUMMARY, context.getString(R.string.summary_channel_name), NotificationManager.IMPORTANCE_DEFAULT),
+                NotificationChannel(MODES, context.getString(R.string.modes_channel_name), NotificationManager.IMPORTANCE_LOW),
             ),
         )
     }
@@ -42,6 +43,12 @@ class Notifications @Inject constructor(
     fun summary(title: String, text: String) = post(
         SUMMARY_ID,
         base(SUMMARY).setContentTitle(title).setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(text)).setAutoCancel(true).build(),
+    )
+
+    /** Short, silent note when a mode turns on/off by itself; disappears after a few seconds. */
+    fun mode(title: String, text: String) = post(
+        MODE_ID,
+        base(MODES).setContentTitle(title).setContentText(text).setSilent(true).setAutoCancel(true).setTimeoutAfter(MODE_TIMEOUT_MS).build(),
     )
 
     fun updateMonitor(text: String) = post(MONITOR_ID, monitor(text))
@@ -66,5 +73,8 @@ class Notifications @Inject constructor(
         const val MONITOR_ID = 1
         const val ALERT_ID = 2
         const val SUMMARY_ID = 3
+        const val MODES = "modes"
+        const val MODE_ID = 4
+        private const val MODE_TIMEOUT_MS = 6_000L
     }
 }

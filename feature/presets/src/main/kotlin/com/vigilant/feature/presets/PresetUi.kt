@@ -46,12 +46,18 @@ fun BackgroundLimit.label() = when (this) {
 
 /** Short human list of what a preset does, used on its card. */
 fun Preset.summary(): List<String> = buildList {
+    if (triggerCount > 0) add(
+        if (triggerApps.isNotEmpty()) "liga com " + triggerApps.joinToString(", ") { it.label }
+        else "liga com " + Format.plural(triggerCount, "app", "apps"),
+    )
     if (cleanBackground) add(if (idleMinutes == 0) "Limpa segundo plano" else "Limpa parados há ${idleLabel(idleMinutes)}")
     if (keepCount > 0) add("mantém ${Format.plural(keepCount, "app", "apps")}")
     doNotDisturb?.let { add(if (it) "Não perturbe" else "Sem Não perturbe") }
     floatingMonitor?.let { add(if (it) "Monitor flutuante" else "Sem monitor") }
     backgroundLimit?.let { if (it != BackgroundLimit.DEFAULT) add("até ${it.label()} em cache") }
     profile?.let { add("Perfil ${it.label()}") }
+    if (pauseSync) add("pausa sincronização")
+    animationScale?.let { add(if (it == 0f) "sem animações" else if (it < 1f) "animações rápidas" else "animações normais") }
     when (val l = launch) {
         LaunchTarget.Camera -> add("abre a Câmera")
         is LaunchTarget.App -> add("abre ${l.label}")

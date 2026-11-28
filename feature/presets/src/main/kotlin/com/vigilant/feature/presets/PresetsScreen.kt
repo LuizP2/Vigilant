@@ -48,6 +48,7 @@ fun PresetsRoute(onEdit: (Long?) -> Unit, viewModel: PresetsViewModel = hiltView
     val state by viewModel.state.collectAsStateWithLifecycle()
     val active by viewModel.active.collectAsStateWithLifecycle()
     val eligible by viewModel.eligible.collectAsStateWithLifecycle()
+    val autoModes by viewModel.autoModes.collectAsStateWithLifecycle()
     LifecycleResumeEffect(Unit) {
         viewModel.onResume()
         onPauseOrDispose { }
@@ -63,6 +64,8 @@ fun PresetsRoute(onEdit: (Long?) -> Unit, viewModel: PresetsViewModel = hiltView
         onDeactivate = viewModel::deactivate,
         onEdit = onEdit,
         onDismissMessage = viewModel::dismissMessage,
+        autoModes = autoModes,
+        onAutoModes = viewModel::setAutoModes,
     )
 }
 
@@ -78,6 +81,8 @@ fun PresetsScreen(
     onDeactivate: () -> Unit,
     onEdit: (Long?) -> Unit,
     onDismissMessage: () -> Unit,
+    autoModes: Boolean = true,
+    onAutoModes: (Boolean) -> Unit = {},
 ) {
     val c = Vigilant.colors
     Box(Modifier.fillMaxSize()) {
@@ -96,6 +101,17 @@ fun PresetsScreen(
                 item(key = "active") { ActiveBanner(active, state.busy, onDeactivate) }
             }
             item(key = "clean") { QuickCleanCard(state, eligible, onIdle, onClean) }
+            item(key = "auto-modes") {
+                VigilantCard(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("Ativar modos ao abrir apps", style = MaterialTheme.typography.bodyLarge, color = c.text)
+                            Text("Ex.: o Jogo liga sozinho ao abrir o Free Fire. Escolha os apps de cada modo tocando nele.", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                        }
+                        com.vigilant.core.designsystem.component.VigilantSwitch(autoModes, onAutoModes, "Ativar modos ao abrir apps")
+                    }
+                }
+            }
             item(key = "presets-title") {
                 Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     SectionHeader("Seus modos", Modifier.weight(1f))

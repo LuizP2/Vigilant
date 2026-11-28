@@ -36,6 +36,7 @@ class SettingsDataSource @Inject constructor(
             prefs[Keys.autoUpdate] = next.autoUpdateCheck
             prefs[Keys.overlayMetrics] = next.overlayMetrics.joinToString(",") { it.name }
             prefs[Keys.overlayPosition] = next.overlayPosition.name
+            prefs[Keys.autoModes] = next.autoModes
             prefs[Keys.deepDoze] = next.deepDozeOnLock
         }
     }
@@ -54,6 +55,7 @@ class SettingsDataSource @Inject constructor(
             autoUpdateCheck = this[Keys.autoUpdate] ?: d.autoUpdateCheck,
             overlayMetrics = overlayMetrics(d),
             overlayPosition = this[Keys.overlayPosition].toEnum(d.overlayPosition),
+            autoModes = this[Keys.autoModes] ?: d.autoModes,
             deepDozeOnLock = this[Keys.deepDoze] ?: d.deepDozeOnLock,
         )
     }
@@ -83,6 +85,7 @@ class SettingsDataSource @Inject constructor(
         val legacyOverlayFps = booleanPreferencesKey("overlay_fps")
         val overlayMetrics = stringPreferencesKey("overlay_metrics")
         val overlayPosition = stringPreferencesKey("overlay_position")
+        val autoModes = booleanPreferencesKey("auto_modes")
         val deepDoze = booleanPreferencesKey("deep_doze_on_lock")
     }
 }

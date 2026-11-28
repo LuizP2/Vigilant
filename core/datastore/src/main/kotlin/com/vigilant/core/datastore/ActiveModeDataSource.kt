@@ -52,6 +52,9 @@ private data class ActiveModeDto(
     val bgLimit: String,
     val cpuAlert: Int,
     val dnd: Boolean?,
+    val automatic: Boolean = false,
+    val masterSync: Boolean? = null,
+    val animationScale: Float? = null,
 ) {
     fun toModel() = ActiveMode(
         presetId = presetId,
@@ -66,6 +69,9 @@ private data class ActiveModeDto(
             cpuAlertPercent = cpuAlert,
         ),
         previousDoNotDisturb = dnd,
+        automatic = automatic,
+        previousMasterSync = masterSync,
+        previousAnimationScale = animationScale,
     )
 
     companion object {
@@ -73,6 +79,7 @@ private data class ActiveModeDto(
             ActiveModeDto(
                 m.presetId, m.presetName, profile.name, killOnScreenLock, weeklyCleanup,
                 floatingMonitor, dailySummary, backgroundLimit.name, cpuAlertPercent, m.previousDoNotDisturb,
+                m.automatic, m.previousMasterSync, m.previousAnimationScale,
             )
         }
     }

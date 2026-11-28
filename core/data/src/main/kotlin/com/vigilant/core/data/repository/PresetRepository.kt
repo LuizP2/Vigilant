@@ -50,11 +50,16 @@ internal class DefaultPresetRepository @Inject constructor(
     override suspend fun get(id: Long): Preset? {
         val row = dao.get(id) ?: return null
         val keep = dao.keepApps(id).map { InstalledApp(it.packageName, it.label, isSystem = false) }
-        return row.toModel(keep)
+        val triggers = dao.triggerApps(id).map { InstalledApp(it.packageName, it.label, isSystem = false) }
+        return row.toModel(keep, triggers)
     }
 
     override suspend fun save(preset: Preset): Long =
-        dao.save(PresetEntity.from(preset, sortOrder = 0), preset.keepApps.map { it.packageName to it.label })
+        dao.save(
+            PresetEntity.from(preset, sortOrder = 0),
+            keep = preset.keepApps.map { it.packageName to it.label },
+            triggers = preset.triggerApps.map { it.packageName to it.label },
+        )
 
     override suspend fun delete(id: Long) {
         dao.delete(id)
@@ -64,8 +69,8 @@ internal class DefaultPresetRepository @Inject constructor(
     override suspend fun ensureDefaults() =
         dao.seedIfEmpty(DefaultPresets.All.mapIndexed { i, p -> PresetEntity.from(p, sortOrder = i) })
 
-    override val hasAppTriggers: Flow<Boolean> get() = TODO()
-    override suspend fun presetForApp(packageName: String): Preset? = TODO()
+    override val hasAppTriggers: Flow<Boolean> = dao.hasTriggers()
+    override suspend fun presetForApp(packageName: String): Preset? = dao.presetIdForApp(packageName)?.let { get(it) }
 
     override val active: Flow<ActiveMode?> = activeMode.active
     override suspend fun activeMode(): ActiveMode? = activeMode.current()
