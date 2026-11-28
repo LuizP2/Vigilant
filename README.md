@@ -139,7 +139,7 @@ consulta N+1 (JOINs e lotes); um único fluxo de amostragem compartilhado que pa
 **Toda feature nova é feita com TDD** (red → green → refactor). As regras completas estão em [`CLAUDE.md`](CLAUDE.md).
 A suíte tem testes unitários, de **integração** (grafo real do Hilt, Room em memória e DataStore, com só as portas do
 Android trocadas por fakes), de **UI** com ViewModels reais, **screenshots** (Roborazzi) e de **migração do banco**.
-O CI roda tudo em cada push e PR.
+O CI roda a camada **rápida** (unitários e migrações de todos os módulos + compilação) em cada push e PR, e a **suíte completa** antes de cada release, toda semana e sob demanda.
 
 Requisitos: JDK 17+ e Android SDK com a plataforma **37.1** (`compileSdk 37`, `compileSdkMinor 1`). Build com Gradle 9 e Android Gradle Plugin 9 (Kotlin embutido no AGP); o `./gradlew` baixa a versão certa do Gradle.
 

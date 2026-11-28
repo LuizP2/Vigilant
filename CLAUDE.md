@@ -12,7 +12,11 @@ Obrigatório em cada mudança:
 - O teste vem **antes** do código de produção. Em commits separados, o commit do teste precede o da implementação; num commit único, a mensagem diz qual teste guiou a mudança.
 - Bug corrigido = primeiro um teste que reproduz o bug.
 - Nenhum teste existente é apagado ou enfraquecido para "fazer passar". Se o comportamento mudou de propósito, o teste muda junto, e o motivo vai no commit.
-- `./gradlew testDebugUnitTest :core:model:test` verde antes de qualquer commit. O CI (`.github/workflows/ci.yml`) bloqueia o merge se algo falhar.
+- `./gradlew testDebugUnitTest :core:model:test` (suíte **completa**) verde **localmente** antes de qualquer commit que mude código.
+- O CI tem duas camadas (`.github/workflows/ci.yml`):
+  - **rápida** (check `test`, todo push/PR, bloqueia merge): testes unitários e de migração de todos os módulos + compilação do app;
+  - **completa** (integração, UI e screenshots do `:app`): toda segunda-feira, sob demanda (*Actions › CI › Run workflow*) e **obrigatoriamente antes de cada release** (`release.yml` não publica se algo falhar).
+- Teste intermitente não se "resolve" rodando de novo: investigue e corrija a causa (veja o histórico do `waitForText` em `UiIntegrationTest`).
 - Refactor puro (sem mudar comportamento) dispensa teste novo, mas a suíte tem de continuar verde.
 
 ## Onde cada teste mora
@@ -43,6 +47,7 @@ Obrigatório em cada mudança:
 
 ```bash
 ./gradlew testDebugUnitTest :core:model:test     # suíte completa (unit + integração + UI + screenshots)
+./gradlew :core:model:test testDebugUnitTest -x :app:testDebugUnitTest :app:compileDebugKotlin   # camada rápida do CI
 ./gradlew :app:testDebugUnitTest --tests 'com.vigilant.app.integration.*'   # só integração
 ./gradlew :app:recordRoborazziDebug              # regera screenshots
 ./gradlew assembleDebug                          # APK de debug

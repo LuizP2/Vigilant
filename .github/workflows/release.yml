@@ -1,6 +1,6 @@
 name: Release
 
-# Two ways to release (both build the signed APK and publish a GitHub Release):
+# Two ways to release (both run the FULL test suite, build the signed APK and publish a GitHub Release):
 #  - Actions › Release › "Run workflow": releases the versionName currently on main
 #  - push a tag like v1.3.0
 # The app's "Procurar atualização" button reads the latest release from here.
@@ -16,14 +16,19 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: robolectric-
 
       - name: Resolve version
         env:
@@ -56,7 +61,8 @@ jobs:
           VIGILANT_STORE_PASSWORD: ${{ secrets.VIGILANT_STORE_PASSWORD }}
           VIGILANT_KEY_ALIAS: ${{ secrets.VIGILANT_KEY_ALIAS }}
           VIGILANT_KEY_PASSWORD: ${{ secrets.VIGILANT_KEY_PASSWORD }}
-        run: ./gradlew testDebugUnitTest :app:assembleRelease
+        # Full suite (integration, UI, screenshots included) gates every release.
+        run: ./gradlew :core:model:test testDebugUnitTest :app:assembleRelease
 
       - name: Publish release
         env:
