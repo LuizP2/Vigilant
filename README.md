@@ -161,7 +161,7 @@ Os comandos rodam num *UserService* do Shizuku (`ShellService`, via AIDL) com ui
 
 ## Desenvolvimento
 
-Toda feature nova é feita com TDD: primeiro o teste falhando, depois o código, depois a limpeza. As regras completas estão em [`CLAUDE.md`](CLAUDE.md).
+Toda feature nova é feita com TDD: primeiro o teste falhando, depois o código, depois a limpeza.
 Tem teste unitário, de integração (com o grafo real do Hilt, Room em memória e DataStore, trocando só as portas do Android por fakes),
 de UI com ViewModels reais, de screenshot (Roborazzi) e de migração do banco.
 
