@@ -35,6 +35,8 @@ object ShellCommands {
     fun setCachedAppsFreezer(enabled: Boolean) =
         "settings put global cached_apps_freezer ${if (enabled) "enabled" else "disabled"}"
 
+    fun setBatterySaver(enabled: Boolean, sdk: Int): String = ""
+
     private fun pkg(name: String): String {
         require(PACKAGE.matches(name)) { "Nome de pacote inválido: $name" }
         return name

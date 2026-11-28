@@ -46,6 +46,7 @@ class KillAppUseCaseTest {
         override suspend fun tweaks(): com.vigilant.core.model.SystemTweaksState? = null
         override suspend fun setAnimationScale(scale: Float) = false
         override suspend fun setCachedAppsFreezer(enabled: Boolean) = false
+        override suspend fun setBatterySaver(enabled: Boolean) = false
     }
     private fun rules(neverKill: Set<String>) = object : RuleRepository {
         override fun observe(packageName: String) = flowOf(AppRule(packageName, neverKill = packageName in neverKill))

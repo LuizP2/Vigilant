@@ -124,6 +124,8 @@ class FakeProcessController @Inject constructor(private val device: FakeDevice) 
  */
 @Singleton
 class FakeShell @Inject constructor() : com.vigilant.core.system.privileged.ShellExecutor {
+    /** Side effects of a successful command on the fake phone (e.g. battery saver toggled). */
+    val effects = mutableMapOf<String, () -> Unit>()
     var state = PrivilegeStatus.UNAVAILABLE
     var failing = false
     val commands = mutableListOf<String>()
@@ -137,6 +139,7 @@ class FakeShell @Inject constructor() : com.vigilant.core.system.privileged.Shel
     override suspend fun exec(command: String): com.vigilant.core.system.privileged.ShellResult {
         check(state == PrivilegeStatus.GRANTED) { "shell used without permission: $command" }
         commands += command
+        if (!failing) effects[command]?.invoke()
         return if (failing) com.vigilant.core.system.privileged.ShellResult(1, "Error") else com.vigilant.core.system.privileged.ShellResult(0, responses[command].orEmpty())
     }
 }
@@ -205,4 +208,24 @@ class FakeSyncController @Inject constructor() : com.vigilant.core.system.contro
     var masterSync = true
     override fun isMasterSyncOn() = masterSync
     override fun setMasterSyncEnabled(enabled: Boolean) { masterSync = enabled }
+}
+
+/** The phone's battery saver: the test flips it like the user would, the shell commands flip it too. */
+@Singleton
+class FakePowerModeSource @Inject constructor(shell: FakeShell) : com.vigilant.core.system.control.PowerModeSource {
+    private val state = kotlinx.coroutines.flow.MutableStateFlow(false)
+    var batterySaver: Boolean
+        get() = state.value
+        set(value) { state.value = value }
+
+    init {
+        listOf(true, false).forEach { on ->
+            val v = if (on) "1" else "0"
+            shell.effects["cmd power set-mode $v"] = { batterySaver = on }
+            shell.effects["settings put global low_power $v"] = { batterySaver = on }
+        }
+    }
+
+    override fun isBatterySaverOn() = batterySaver
+    override val batterySaverChanges: kotlinx.coroutines.flow.Flow<Boolean> = state
 }

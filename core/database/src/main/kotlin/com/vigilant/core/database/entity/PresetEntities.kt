@@ -30,6 +30,7 @@ data class PresetEntity(
     @ColumnInfo(name = "launch_label") val launchLabel: String?,
     @ColumnInfo(name = "pause_sync", defaultValue = "0") val pauseSync: Boolean = false,
     @ColumnInfo(name = "animation_scale") val animationScale: Float? = null,
+    @ColumnInfo(name = "battery_saver", defaultValue = "0") val batterySaver: Boolean = false,
 ) {
     companion object {
         const val CAMERA = "@camera"
@@ -42,6 +43,7 @@ data class PresetEntity(
             launchLabel = (p.launch as? LaunchTarget.App)?.label,
             pauseSync = p.pauseSync,
             animationScale = p.animationScale,
+            batterySaver = p.batterySaver,
         )
     }
 }
@@ -76,6 +78,7 @@ data class PresetRow(
     @ColumnInfo(name = "pause_sync") val pauseSync: Boolean,
     @ColumnInfo(name = "animation_scale") val animationScale: Float?,
     @ColumnInfo(name = "trigger_count") val triggerCount: Int,
+    @ColumnInfo(name = "battery_saver") val batterySaver: Boolean = false,
 ) {
     fun toModel(keep: List<InstalledApp> = emptyList(), triggers: List<InstalledApp>? = null) = Preset(
         id = id, name = name, icon = icon, builtIn = builtIn, cleanBackground = cleanBackground,
@@ -92,6 +95,7 @@ data class PresetRow(
         triggerCount = triggers?.size ?: triggerCount,
         pauseSync = pauseSync,
         animationScale = animationScale,
+        batterySaver = batterySaver,
     )
 }
 

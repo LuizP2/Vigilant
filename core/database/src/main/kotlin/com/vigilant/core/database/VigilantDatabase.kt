@@ -32,7 +32,7 @@ import javax.inject.Singleton
         StorageNodeEntity::class, StorageScanEntity::class,
         com.vigilant.core.database.entity.PresetTriggerAppEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 abstract class VigilantDatabase : RoomDatabase() {
@@ -50,7 +50,7 @@ object DatabaseModule {
     @Provides @Singleton
     fun database(@ApplicationContext context: Context): VigilantDatabase =
         Room.databaseBuilder(context, VigilantDatabase::class.java, "vigilant.db")
-            .addMigrations(Migrations.MIGRATION_1_2, Migrations.MIGRATION_2_3, Migrations.MIGRATION_3_4, Migrations.MIGRATION_4_5)
+            .addMigrations(Migrations.MIGRATION_1_2, Migrations.MIGRATION_2_3, Migrations.MIGRATION_3_4, Migrations.MIGRATION_4_5, Migrations.MIGRATION_5_6)
             .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
             .build()
 

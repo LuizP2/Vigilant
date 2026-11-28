@@ -31,6 +31,13 @@ class ShellCommandsTest {
         assertThat(ShellCommands.setCachedAppsFreezer(false)).isEqualTo("settings put global cached_apps_freezer disabled")
     }
 
+    @Test fun batterySaverUsesPowerCommandOnAndroid10AndTheSettingBefore() {
+        assertThat(ShellCommands.setBatterySaver(true, sdk = 29)).isEqualTo("cmd power set-mode 1")
+        assertThat(ShellCommands.setBatterySaver(false, sdk = 35)).isEqualTo("cmd power set-mode 0")
+        assertThat(ShellCommands.setBatterySaver(true, sdk = 28)).isEqualTo("settings put global low_power 1")
+        assertThat(ShellCommands.setBatterySaver(false, sdk = 26)).isEqualTo("settings put global low_power 0")
+    }
+
     /** Package and class names end up in a shell: anything that is not a plain Java name is refused. */
     @Test fun refusesShellInjection() {
         listOf("com.app; reboot", "com.app && rm -rf /", "com.app\$(id)", "app", "com..app", "com.app ", "-rf").forEach { bad ->

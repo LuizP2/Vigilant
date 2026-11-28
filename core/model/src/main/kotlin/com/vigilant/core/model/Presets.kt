@@ -38,6 +38,8 @@ data class Preset(
     val pauseSync: Boolean = false,
     /** Booster (Shizuku): animation scale while active; null = leave as is. */
     val animationScale: Float? = null,
+    /** Booster: turn on the phone's own battery saver while active (with Shizuku). */
+    val batterySaver: Boolean = false,
 )
 
 /** Snapshot taken when a mode is turned on, used to restore everything afterwards. */
@@ -50,6 +52,8 @@ data class ActiveMode(
     val automatic: Boolean = false,
     val previousMasterSync: Boolean? = null,
     val previousAnimationScale: Float? = null,
+    /** Set only when the mode itself changed the phone's battery saver. */
+    val previousBatterySaver: Boolean? = null,
 )
 
 data class CleanResult(val killed: Int, val freedBytes: Long)

@@ -17,7 +17,7 @@ interface PresetDao {
         """
         SELECT p.id, p.name, p.icon, p.built_in, p.clean_background, p.idle_minutes, p.profile,
                p.background_limit, p.floating_monitor, p.do_not_disturb, p.launch_target, p.launch_label,
-               p.pause_sync, p.animation_scale,
+               p.pause_sync, p.animation_scale, p.battery_saver,
                (SELECT COUNT(*) FROM preset_keep_app k WHERE k.preset_id = p.id) AS keep_count,
                (SELECT COUNT(*) FROM preset_trigger_app t WHERE t.preset_id = p.id) AS trigger_count
         FROM preset p
@@ -31,7 +31,7 @@ interface PresetDao {
         """
         SELECT p.id, p.name, p.icon, p.built_in, p.clean_background, p.idle_minutes, p.profile,
                p.background_limit, p.floating_monitor, p.do_not_disturb, p.launch_target, p.launch_label,
-               p.pause_sync, p.animation_scale,
+               p.pause_sync, p.animation_scale, p.battery_saver,
                0 AS keep_count, 0 AS trigger_count
         FROM preset p ORDER BY p.sort_order, p.id LIMIT :limit
         """,
@@ -42,7 +42,7 @@ interface PresetDao {
         """
         SELECT p.id, p.name, p.icon, p.built_in, p.clean_background, p.idle_minutes, p.profile,
                p.background_limit, p.floating_monitor, p.do_not_disturb, p.launch_target, p.launch_label,
-               p.pause_sync, p.animation_scale,
+               p.pause_sync, p.animation_scale, p.battery_saver,
                0 AS keep_count, 0 AS trigger_count
         FROM preset p WHERE p.id = :id
         """,

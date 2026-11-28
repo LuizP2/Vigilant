@@ -40,4 +40,5 @@ abstract class SystemModule {
     @Binds internal abstract fun sync(impl: com.vigilant.core.system.control.AndroidSyncController): com.vigilant.core.system.control.SyncController
     @Binds internal abstract fun storage(impl: AndroidStorageAccess): StorageAccess
     @Binds internal abstract fun launcher(impl: AndroidAppLauncher): AppLauncher
+    @Binds internal abstract fun power(impl: com.vigilant.core.system.control.AndroidPowerModeSource): com.vigilant.core.system.control.PowerModeSource
 }

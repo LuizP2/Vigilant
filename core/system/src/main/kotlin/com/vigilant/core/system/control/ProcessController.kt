@@ -43,4 +43,6 @@ interface PrivilegedController {
     suspend fun tweaks(): com.vigilant.core.model.SystemTweaksState?
     suspend fun setAnimationScale(scale: Float): Boolean
     suspend fun setCachedAppsFreezer(enabled: Boolean): Boolean
+    /** Turns the phone's own battery saver on or off. */
+    suspend fun setBatterySaver(enabled: Boolean): Boolean
 }

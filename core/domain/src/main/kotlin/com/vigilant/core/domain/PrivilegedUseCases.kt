@@ -33,3 +33,12 @@ class SystemTweaksUseCase @Inject constructor(private val privileged: Privileged
     suspend fun setAnimationScale(scale: Float): Boolean = privileged.setAnimationScale(scale)
     suspend fun setCachedAppsFreezer(enabled: Boolean): Boolean = privileged.setCachedAppsFreezer(enabled)
 }
+
+/** The phone's battery saver, for the settings screen: live state and a toggle (Shizuku). */
+class BatterySaverUseCase @Inject constructor(
+    private val power: com.vigilant.core.system.control.PowerModeSource,
+    private val privileged: PrivilegedController,
+) {
+    val state: kotlinx.coroutines.flow.Flow<Boolean> = kotlinx.coroutines.flow.flowOf(false)
+    suspend fun set(enabled: Boolean): Boolean = false
+}

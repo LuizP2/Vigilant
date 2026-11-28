@@ -49,6 +49,8 @@ class ShellPrivilegedController @Inject constructor(private val shell: ShellExec
 
     override suspend fun setCachedAppsFreezer(enabled: Boolean) = ok { ShellCommands.setCachedAppsFreezer(enabled) }
 
+    override suspend fun setBatterySaver(enabled: Boolean) = false
+
     private fun granted() = shell.status() == PrivilegeStatus.GRANTED
 
     /** Builds (may reject invalid names) and runs a command; true only on exit code 0. */

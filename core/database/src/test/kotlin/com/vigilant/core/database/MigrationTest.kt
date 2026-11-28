@@ -69,4 +69,19 @@ class MigrationTest {
     }
 
     private companion object { const val DB = "migration-test" }
+
+    @Test fun migrate5To6AddsBatterySaverBoosterOnForTheBuiltInBatteryMode() {
+        helper.createDatabase(DB, 5).use { db ->
+            db.execSQL("INSERT INTO preset (id, name, icon, built_in, sort_order, clean_background, idle_minutes, pause_sync) VALUES (1, 'Jogo', 'GAME', 1, 0, 1, 0, 0)")
+            db.execSQL("INSERT INTO preset (id, name, icon, built_in, sort_order, clean_background, idle_minutes, pause_sync) VALUES (2, 'Bateria', 'BATTERY', 1, 3, 1, 10, 0)")
+            db.execSQL("INSERT INTO preset (id, name, icon, built_in, sort_order, clean_background, idle_minutes, pause_sync) VALUES (3, 'Minha bateria', 'BATTERY', 0, 4, 1, 10, 0)")
+        }
+        helper.runMigrationsAndValidate(DB, 6, true, Migrations.MIGRATION_5_6).use { db ->
+            db.query("SELECT name, battery_saver FROM preset ORDER BY id").use { c ->
+                val rows = buildList { while (c.moveToNext()) add(c.getString(0) to c.getInt(1)) }
+                // Only the built-in mode gets it; the user's own presets stay as they were.
+                assertThat(rows).containsExactly("Jogo" to 0, "Bateria" to 1, "Minha bateria" to 0).inOrder()
+            }
+        }
+    }
 }
