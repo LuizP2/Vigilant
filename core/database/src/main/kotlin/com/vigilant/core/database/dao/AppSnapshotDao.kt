@@ -21,6 +21,7 @@ interface AppSnapshotDao {
     @Query(
         """
         SELECT s.package_name, s.label, s.kind, s.last_used_at, s.foreground_today_ms, s.declared_services,
+               s.cpu_percent, s.memory_bytes,
                COALESCE(r.never_kill, 0) AS never_kill,
                COALESCE(r.restrict_background, 0) AS restrict_background,
                COALESCE(r.startup_blocked, 0) AS startup_blocked

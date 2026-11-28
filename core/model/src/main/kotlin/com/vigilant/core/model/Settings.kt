@@ -33,6 +33,8 @@ data class UserSettings(
     val autoUpdateCheck: Boolean = true,
     /** Show the display frame rate in the floating monitor. */
     val overlayFps: Boolean = true,
+    /** Shizuku: enter Doze right after the screen turns off. */
+    val deepDozeOnLock: Boolean = false,
 ) {
     /** The foreground monitor only needs to run when an automation depends on it. */
     val needsMonitorService: Boolean
@@ -45,7 +47,13 @@ data class UserSettings(
     }
 }
 
-enum class PrivilegeStatus { UNAVAILABLE, NOT_GRANTED, GRANTED }
+/** Shizuku: not installed → installed but not started → started but not authorised → ready. */
+enum class PrivilegeStatus { UNAVAILABLE, NOT_RUNNING, NOT_GRANTED, GRANTED }
+
+/** Per-process readings that only a privileged (ADB) shell can take. */
+data class ProcessStat(val cpuPercent: Float?, val memoryBytes: Long?)
+
+data class SystemTweaksState(val animationScale: Float, val cachedAppsFreezer: Boolean?)
 
 data class PermissionsStatus(
     val usageAccess: Boolean,

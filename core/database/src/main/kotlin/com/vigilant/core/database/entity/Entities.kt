@@ -21,6 +21,9 @@ data class AppSnapshotEntity(
     @ColumnInfo(name = "foreground_today_ms") val foregroundTodayMs: Long,
     @ColumnInfo(name = "declared_services") val declaredServices: Int,
     @ColumnInfo(name = "refreshed_at") val refreshedAtMs: Long,
+    /** Shizuku readings; null without privilege. */
+    @ColumnInfo(name = "cpu_percent") val cpuPercent: Float? = null,
+    @ColumnInfo(name = "memory_bytes") val memoryBytes: Long? = null,
 )
 
 @Entity(

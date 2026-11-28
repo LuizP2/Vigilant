@@ -52,11 +52,18 @@ abstract class FakeSystemModule {
     @Binds abstract fun packages(f: FakePackageSource): PackageSource
     @Binds abstract fun resources(f: FakeAppResourceSource): AppResourceSource
     @Binds abstract fun process(f: FakeProcessController): ProcessController
-    @Binds abstract fun privileged(f: FakePrivilegedController): PrivilegedController
+    /** The real controller: only the shell underneath is fake. */
+    @Binds abstract fun privileged(real: com.vigilant.core.system.privileged.ShellPrivilegedController): PrivilegedController
     @Binds abstract fun permissions(f: FakePermissionSource): PermissionSource
     @Binds abstract fun focus(f: FakeFocusController): FocusController
     @Binds abstract fun launcher(f: FakeAppLauncher): AppLauncher
     @Binds abstract fun storage(f: FakeStorageAccess): com.vigilant.core.system.storage.StorageAccess
+}
+
+@Module
+@TestInstallIn(components = [SingletonComponent::class], replaces = [com.vigilant.core.system.privileged.ShellModule::class])
+abstract class FakeShellModule {
+    @Binds abstract fun shell(f: FakeShell): com.vigilant.core.system.privileged.ShellExecutor
 }
 
 @Module

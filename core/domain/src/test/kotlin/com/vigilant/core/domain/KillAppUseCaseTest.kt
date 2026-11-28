@@ -33,8 +33,16 @@ class KillAppUseCaseTest {
     }
     private val noPrivilege = object : PrivilegedController {
         override fun status() = PrivilegeStatus.UNAVAILABLE
+        override val statusChanges = kotlinx.coroutines.flow.flowOf(PrivilegeStatus.UNAVAILABLE)
+        override fun requestAccess() = Unit
         override suspend fun stopService(packageName: String, className: String) = false
         override suspend fun forceStop(packageName: String) = false
+        override suspend fun setBackgroundRestricted(packageName: String, restricted: Boolean) = false
+        override suspend fun forceDeepIdle() = false
+        override suspend fun processStats() = emptyMap<String, com.vigilant.core.model.ProcessStat>()
+        override suspend fun tweaks(): com.vigilant.core.model.SystemTweaksState? = null
+        override suspend fun setAnimationScale(scale: Float) = false
+        override suspend fun setCachedAppsFreezer(enabled: Boolean) = false
     }
     private fun rules(neverKill: Set<String>) = object : RuleRepository {
         override fun observe(packageName: String) = flowOf(AppRule(packageName, neverKill = packageName in neverKill))

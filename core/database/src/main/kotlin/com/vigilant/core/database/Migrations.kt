@@ -11,6 +11,12 @@ object Migrations {
         }
     }
 
+    val MIGRATION_3_4 = object : Migration(3, 4) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            MIGRATION_3_4_SQL.forEach(db::execSQL)
+        }
+    }
+
     val MIGRATION_2_3 = object : Migration(2, 3) {
         override fun migrate(db: SupportSQLiteDatabase) {
             MIGRATION_2_3_SQL.forEach(db::execSQL)
@@ -30,3 +36,5 @@ internal val MIGRATION_2_3_SQL = listOf(
     "CREATE INDEX IF NOT EXISTS `index_storage_node_scan_id_is_dir_size_bytes` ON `storage_node` (`scan_id`, `is_dir`, `size_bytes`)",
     "CREATE TABLE IF NOT EXISTS `storage_scan` (`id` INTEGER NOT NULL, `scan_id` INTEGER NOT NULL, `root_path` TEXT NOT NULL, `total_bytes` INTEGER NOT NULL, `file_count` INTEGER NOT NULL, `dir_count` INTEGER NOT NULL, `skipped` INTEGER NOT NULL, `scanned_at` INTEGER NOT NULL, `duration_ms` INTEGER NOT NULL, PRIMARY KEY(`id`))",
 )
+
+internal val MIGRATION_3_4_SQL = listOf<String>()

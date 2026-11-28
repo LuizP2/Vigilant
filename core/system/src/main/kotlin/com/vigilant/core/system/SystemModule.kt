@@ -15,7 +15,7 @@ import com.vigilant.core.system.control.AndroidProcessController
 import com.vigilant.core.system.control.PermissionSource
 import com.vigilant.core.system.control.PrivilegedController
 import com.vigilant.core.system.control.ProcessController
-import com.vigilant.core.system.control.UnavailablePrivilegedController
+import com.vigilant.core.system.privileged.ShellPrivilegedController
 import com.vigilant.core.system.metrics.AndroidDeviceMetricsSource
 import com.vigilant.core.system.metrics.DeviceMetricsSource
 import dagger.Binds
@@ -34,7 +34,7 @@ abstract class SystemModule {
     @Binds internal abstract fun packages(impl: AndroidPackageSource): PackageSource
     @Binds internal abstract fun resources(impl: AndroidAppResourceSource): AppResourceSource
     @Binds internal abstract fun process(impl: AndroidProcessController): ProcessController
-    @Binds internal abstract fun privileged(impl: UnavailablePrivilegedController): PrivilegedController
+    @Binds internal abstract fun privileged(impl: ShellPrivilegedController): PrivilegedController
     @Binds internal abstract fun permissions(impl: AndroidPermissionSource): PermissionSource
     @Binds internal abstract fun focus(impl: AndroidFocusController): FocusController
     @Binds internal abstract fun storage(impl: AndroidStorageAccess): StorageAccess

@@ -4,7 +4,7 @@ enum class AppKind { FOREGROUND, BACKGROUND, SYSTEM }
 
 enum class ProcessFilter { ALL, BACKGROUND, SYSTEM }
 
-enum class ProcessSort { RECENT, USAGE_TODAY }
+enum class ProcessSort { RECENT, USAGE_TODAY, CPU, MEMORY }
 
 /** A row in the process list. Rules are joined in the same query (no N+1). */
 data class AppProcess(
@@ -15,6 +15,9 @@ data class AppProcess(
     val foregroundTodayMs: Long,
     val declaredServices: Int,
     val rule: AppRule,
+    /** Only with Shizuku; null otherwise. */
+    val cpuPercent: Float? = null,
+    val memoryBytes: Long? = null,
 ) {
     val isSystem: Boolean get() = kind == AppKind.SYSTEM
     val canKill: Boolean get() = !isSystem && !rule.neverKill

@@ -27,18 +27,20 @@ internal class AndroidProcessController @Inject constructor(
 }
 
 /**
- * Elevated operations (ADB-level, e.g. via Shizuku). Ships with [UnavailablePrivilegedController];
- * a Shizuku adapter can be bound in its place without touching callers.
+ * Elevated (ADB-level) operations. Implemented over a privileged shell (Shizuku); every call
+ * degrades to false/empty when the shell is not available, so callers can always fall back.
  */
 interface PrivilegedController {
     fun status(): PrivilegeStatus
+    val statusChanges: kotlinx.coroutines.flow.Flow<PrivilegeStatus>
+    fun requestAccess()
     suspend fun stopService(packageName: String, className: String): Boolean
     suspend fun forceStop(packageName: String): Boolean
-}
-
-@Singleton
-internal class UnavailablePrivilegedController @Inject constructor() : PrivilegedController {
-    override fun status() = PrivilegeStatus.UNAVAILABLE
-    override suspend fun stopService(packageName: String, className: String) = false
-    override suspend fun forceStop(packageName: String) = false
+    suspend fun setBackgroundRestricted(packageName: String, restricted: Boolean): Boolean
+    suspend fun forceDeepIdle(): Boolean
+    /** package → CPU/RAM; empty without privilege. */
+    suspend fun processStats(): Map<String, com.vigilant.core.model.ProcessStat>
+    suspend fun tweaks(): com.vigilant.core.model.SystemTweaksState?
+    suspend fun setAnimationScale(scale: Float): Boolean
+    suspend fun setCachedAppsFreezer(enabled: Boolean): Boolean
 }

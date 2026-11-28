@@ -39,5 +39,19 @@ class MigrationTest {
         }
     }
 
+    @Test fun migrate3To4AddsPerAppCpuAndMemory() {
+        helper.createDatabase(DB, 3).use { db ->
+            db.execSQL("INSERT INTO app_snapshot (package_name, label, kind, last_used_at, foreground_today_ms, declared_services, refreshed_at) VALUES ('com.a', 'A', 'BACKGROUND', 1, 2, 0, 3)")
+        }
+        helper.runMigrationsAndValidate(DB, 4, true, Migrations.MIGRATION_1_2, Migrations.MIGRATION_2_3, Migrations.MIGRATION_3_4).use { db ->
+            db.query("SELECT label, cpu_percent, memory_bytes FROM app_snapshot").use { c ->
+                c.moveToFirst()
+                assertThat(c.getString(0)).isEqualTo("A")
+                assertThat(c.isNull(1)).isTrue()
+                assertThat(c.isNull(2)).isTrue()
+            }
+        }
+    }
+
     private companion object { const val DB = "migration-test" }
 }

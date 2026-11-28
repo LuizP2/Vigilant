@@ -19,6 +19,8 @@ data class AppProcessRow(
     @ColumnInfo(name = "never_kill") val neverKill: Boolean,
     @ColumnInfo(name = "restrict_background") val restrictBackground: Boolean,
     @ColumnInfo(name = "startup_blocked") val startupBlocked: Boolean,
+    @ColumnInfo(name = "cpu_percent") val cpuPercent: Float?,
+    @ColumnInfo(name = "memory_bytes") val memoryBytes: Long?,
 ) {
     fun toModel() = AppProcess(
         packageName = packageName,
@@ -28,6 +30,8 @@ data class AppProcessRow(
         foregroundTodayMs = foregroundTodayMs,
         declaredServices = declaredServices,
         rule = AppRule(packageName, neverKill, restrictBackground, startupBlocked),
+        cpuPercent = cpuPercent,
+        memoryBytes = memoryBytes,
     )
 }
 

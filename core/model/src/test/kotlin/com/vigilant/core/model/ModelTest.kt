@@ -47,4 +47,10 @@ class ModelTest {
         assertThat(StorageInsights.share(e, parentBytes = 1000)).isWithin(0.001f).of(0.25f)
         assertThat(StorageInsights.share(e, parentBytes = 0)).isEqualTo(0f)
     }
+
+    @Test fun deepDozeNeedsTheMonitorForScreenOffEvents() {
+        val idle = UserSettings(killOnScreenLock = false, floatingMonitor = false, backgroundLimit = BackgroundLimit.DEFAULT)
+        assertThat(idle.needsMonitorService).isFalse()
+        assertThat(idle.copy(deepDozeOnLock = true).needsMonitorService).isTrue()
+    }
 }

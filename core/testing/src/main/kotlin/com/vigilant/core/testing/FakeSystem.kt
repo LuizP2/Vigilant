@@ -117,12 +117,27 @@ class FakeProcessController @Inject constructor(private val device: FakeDevice) 
     }
 }
 
+/**
+ * Fake ADB shell: records every command, answers from canned outputs, can be made to fail.
+ * The real ShellPrivilegedController runs on top of it, so the command strings are under test.
+ */
 @Singleton
-class FakePrivilegedController @Inject constructor() : PrivilegedController {
-    var status = PrivilegeStatus.UNAVAILABLE
-    override fun status() = status
-    override suspend fun stopService(packageName: String, className: String) = status == PrivilegeStatus.GRANTED
-    override suspend fun forceStop(packageName: String) = status == PrivilegeStatus.GRANTED
+class FakeShell @Inject constructor() : com.vigilant.core.system.privileged.ShellExecutor {
+    var state = PrivilegeStatus.UNAVAILABLE
+    var failing = false
+    val commands = mutableListOf<String>()
+    private val responses = mutableMapOf<String, String>()
+
+    fun respond(command: String, output: String) { responses[command] = output }
+
+    override fun status() = state
+    override val statusChanges = kotlinx.coroutines.flow.MutableStateFlow(state)
+    override fun requestPermission() { if (state == PrivilegeStatus.NOT_GRANTED) state = PrivilegeStatus.GRANTED }
+    override suspend fun exec(command: String): com.vigilant.core.system.privileged.ShellResult {
+        check(state == PrivilegeStatus.GRANTED) { "shell used without permission: $command" }
+        commands += command
+        return if (failing) com.vigilant.core.system.privileged.ShellResult(1, "Error") else com.vigilant.core.system.privileged.ShellResult(0, responses[command].orEmpty())
+    }
 }
 
 @Singleton
@@ -169,9 +184,9 @@ class FakeAppLauncher @Inject constructor(private val device: FakeDevice) : AppL
 class FakePermissionSource @Inject constructor(
     private val device: FakeDevice,
     private val focus: FakeFocusController,
-    private val privileged: FakePrivilegedController,
+    private val privileged: PrivilegedController,
 ) : PermissionSource {
-    override fun status() = PermissionsStatus(device.usageAccess, true, true, privileged.status, focus.access)
+    override fun status() = PermissionsStatus(device.usageAccess, true, true, privileged.status(), focus.access)
 }
 
 /** Points the storage scanner at a real temp folder built by the test. */
