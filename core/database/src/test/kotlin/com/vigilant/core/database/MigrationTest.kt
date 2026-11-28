@@ -53,5 +53,20 @@ class MigrationTest {
         }
     }
 
+    @Test fun migrate4To5AddsAppTriggersAndBoosters() {
+        helper.createDatabase(DB, 4).use { db ->
+            db.execSQL("INSERT INTO preset (id, name, icon, built_in, sort_order, clean_background, idle_minutes) VALUES (1, 'Jogo', 'GAME', 1, 0, 1, 0)")
+        }
+        helper.runMigrationsAndValidate(DB, 5, true, Migrations.MIGRATION_1_2, Migrations.MIGRATION_2_3, Migrations.MIGRATION_3_4, Migrations.MIGRATION_4_5).use { db ->
+            db.query("SELECT name, pause_sync, animation_scale FROM preset").use { c ->
+                c.moveToFirst()
+                assertThat(c.getString(0)).isEqualTo("Jogo")
+                assertThat(c.getInt(1)).isEqualTo(0)
+                assertThat(c.isNull(2)).isTrue()
+            }
+            db.query("SELECT COUNT(*) FROM preset_trigger_app").use { c -> c.moveToFirst(); assertThat(c.getInt(0)).isEqualTo(0) }
+        }
+    }
+
     private companion object { const val DB = "migration-test" }
 }

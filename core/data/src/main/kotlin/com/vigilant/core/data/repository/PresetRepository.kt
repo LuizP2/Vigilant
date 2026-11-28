@@ -26,6 +26,11 @@ interface PresetRepository {
     suspend fun delete(id: Long)
     suspend fun ensureDefaults()
 
+    /** True when any preset has trigger apps (the monitor must watch the foreground app). */
+    val hasAppTriggers: Flow<Boolean>
+    /** The preset an app turns on, if any. */
+    suspend fun presetForApp(packageName: String): Preset?
+
     val active: Flow<ActiveMode?>
     suspend fun activeMode(): ActiveMode?
     suspend fun setActive(mode: ActiveMode?)
@@ -58,6 +63,9 @@ internal class DefaultPresetRepository @Inject constructor(
 
     override suspend fun ensureDefaults() =
         dao.seedIfEmpty(DefaultPresets.All.mapIndexed { i, p -> PresetEntity.from(p, sortOrder = i) })
+
+    override val hasAppTriggers: Flow<Boolean> get() = TODO()
+    override suspend fun presetForApp(packageName: String): Preset? = TODO()
 
     override val active: Flow<ActiveMode?> = activeMode.active
     override suspend fun activeMode(): ActiveMode? = activeMode.current()

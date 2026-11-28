@@ -57,6 +57,7 @@ abstract class FakeSystemModule {
     @Binds abstract fun permissions(f: FakePermissionSource): PermissionSource
     @Binds abstract fun focus(f: FakeFocusController): FocusController
     @Binds abstract fun launcher(f: FakeAppLauncher): AppLauncher
+    @Binds abstract fun sync(f: FakeSyncController): com.vigilant.core.system.control.SyncController
     @Binds abstract fun storage(f: FakeStorageAccess): com.vigilant.core.system.storage.StorageAccess
 }
 

@@ -45,7 +45,11 @@ data class UserSettings(
     /** What the floating monitor shows, chosen one by one. Never empty. */
     val overlayMetrics: Set<OverlayMetric> = DEFAULT_OVERLAY_METRICS,
     val overlayPosition: OverlayPosition = OverlayPosition.TOP_END,
+    /** Master switch: presets turn on by themselves when one of their apps opens. */
+    val autoModes: Boolean = true,
 ) {
+    fun needsMonitorService(hasAppTriggers: Boolean): Boolean = needsMonitorService
+
     /** Turning off the last remaining metric is ignored: an empty monitor would be useless. */
     fun withOverlayMetric(metric: OverlayMetric, enabled: Boolean): UserSettings {
         val next = if (enabled) overlayMetrics + metric else overlayMetrics - metric

@@ -27,6 +27,8 @@ interface UsageSource {
     fun hasAccess(): Boolean
     suspend fun recentApps(windowMs: Long): List<UsageRecord>
     suspend fun dailyUsage(packageName: String, days: Int): List<UsageBucket>
+    /** App currently on screen, or null when it cannot be told. */
+    suspend fun foregroundPackage(): String?
 }
 
 @Singleton
@@ -61,6 +63,8 @@ internal class AndroidUsageSource @Inject constructor(
                 )
             }
     }
+
+    override suspend fun foregroundPackage(): String? = TODO()
 
     override suspend fun dailyUsage(packageName: String, days: Int): List<UsageBucket> = withContext(io) {
         if (!hasAccess()) return@withContext emptyList()

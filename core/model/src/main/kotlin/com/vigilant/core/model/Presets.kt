@@ -31,6 +31,13 @@ data class Preset(
     val launch: LaunchTarget? = null,
     val keepApps: List<InstalledApp> = emptyList(),
     val keepCount: Int = keepApps.size,
+    /** Opening one of these apps turns this preset on automatically. */
+    val triggerApps: List<InstalledApp> = emptyList(),
+    val triggerCount: Int = triggerApps.size,
+    /** Booster: pause account sync while active. */
+    val pauseSync: Boolean = false,
+    /** Booster (Shizuku): animation scale while active; null = leave as is. */
+    val animationScale: Float? = null,
 )
 
 /** Snapshot taken when a mode is turned on, used to restore everything afterwards. */
@@ -39,6 +46,10 @@ data class ActiveMode(
     val presetName: String,
     val previousSettings: UserSettings,
     val previousDoNotDisturb: Boolean?,
+    /** Turned on by the automatic game mode (only those are turned off by it). */
+    val automatic: Boolean = false,
+    val previousMasterSync: Boolean? = null,
+    val previousAnimationScale: Float? = null,
 )
 
 data class CleanResult(val killed: Int, val freedBytes: Long)

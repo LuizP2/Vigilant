@@ -72,6 +72,7 @@ class FakeUsageSource @Inject constructor(private val device: FakeDevice) : Usag
     override fun hasAccess() = device.usageAccess
     override suspend fun recentApps(windowMs: Long) = if (device.usageAccess) device.usageRecords(windowMs) else emptyList()
     override suspend fun dailyUsage(packageName: String, days: Int) = List(days) { UsageBucket(it.toLong(), 0) }
+    override suspend fun foregroundPackage(): String? = device.apps.values.firstOrNull { it.inForeground }?.packageName
 }
 
 @Singleton
@@ -197,4 +198,11 @@ class FakeStorageAccess @Inject constructor() : com.vigilant.core.system.storage
     override fun hasAccess() = granted
     override fun root() = root
     override fun volume() = StorageUsage(64 * FakeDevice.GB, 32 * FakeDevice.GB)
+}
+
+@Singleton
+class FakeSyncController @Inject constructor() : com.vigilant.core.system.control.SyncController {
+    var masterSync = true
+    override fun isMasterSyncOn() = masterSync
+    override fun setMasterSyncEnabled(enabled: Boolean) { masterSync = enabled }
 }

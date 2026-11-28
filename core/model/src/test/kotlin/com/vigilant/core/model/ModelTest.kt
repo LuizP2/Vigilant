@@ -65,4 +65,12 @@ class ModelTest {
             .containsExactly(OverlayMetric.CPU, OverlayMetric.BATTERY)
         assertThat(d.withOverlayMetric(OverlayMetric.FPS, enabled = false).overlayMetrics).doesNotContain(OverlayMetric.FPS)
     }
+
+    @Test fun appTriggersNeedTheMonitorOnlyWhenEnabled() {
+        val idle = UserSettings(killOnScreenLock = false, floatingMonitor = false, backgroundLimit = BackgroundLimit.DEFAULT)
+        assertThat(idle.needsMonitorService(hasAppTriggers = false)).isFalse()
+        assertThat(idle.needsMonitorService(hasAppTriggers = true)).isTrue()
+        assertThat(idle.copy(autoModes = false).needsMonitorService(hasAppTriggers = true)).isFalse()
+        assertThat(UserSettings().autoModes).isTrue()
+    }
 }

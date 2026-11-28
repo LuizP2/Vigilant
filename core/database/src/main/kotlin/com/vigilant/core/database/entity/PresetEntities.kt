@@ -28,6 +28,8 @@ data class PresetEntity(
     /** null = nothing, [CAMERA] = default camera, otherwise a package name. */
     @ColumnInfo(name = "launch_target") val launchTarget: String?,
     @ColumnInfo(name = "launch_label") val launchLabel: String?,
+    @ColumnInfo(name = "pause_sync", defaultValue = "0") val pauseSync: Boolean = false,
+    @ColumnInfo(name = "animation_scale") val animationScale: Float? = null,
 ) {
     companion object {
         const val CAMERA = "@camera"
@@ -83,3 +85,15 @@ data class PresetRow(
         keepCount = if (keep.isEmpty()) keepCount else keep.size,
     )
 }
+
+/** App that turns a preset on when opened. An app belongs to one preset only (unique package). */
+@Entity(
+    tableName = "preset_trigger_app",
+    foreignKeys = [ForeignKey(entity = PresetEntity::class, parentColumns = ["id"], childColumns = ["preset_id"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("preset_id")],
+)
+data class PresetTriggerAppEntity(
+    @PrimaryKey @ColumnInfo(name = "package_name") val packageName: String,
+    @ColumnInfo(name = "preset_id") val presetId: Long,
+    val label: String,
+)

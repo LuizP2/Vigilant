@@ -11,6 +11,12 @@ object Migrations {
         }
     }
 
+    val MIGRATION_4_5 = object : Migration(4, 5) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            MIGRATION_4_5_SQL.forEach(db::execSQL)
+        }
+    }
+
     val MIGRATION_3_4 = object : Migration(3, 4) {
         override fun migrate(db: SupportSQLiteDatabase) {
             MIGRATION_3_4_SQL.forEach(db::execSQL)
@@ -41,3 +47,5 @@ internal val MIGRATION_3_4_SQL = listOf(
     "ALTER TABLE `app_snapshot` ADD COLUMN `cpu_percent` REAL",
     "ALTER TABLE `app_snapshot` ADD COLUMN `memory_bytes` INTEGER",
 )
+
+internal val MIGRATION_4_5_SQL = listOf<String>()

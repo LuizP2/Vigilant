@@ -37,6 +37,7 @@ abstract class SystemModule {
     @Binds internal abstract fun privileged(impl: ShellPrivilegedController): PrivilegedController
     @Binds internal abstract fun permissions(impl: AndroidPermissionSource): PermissionSource
     @Binds internal abstract fun focus(impl: AndroidFocusController): FocusController
+    @Binds internal abstract fun sync(impl: com.vigilant.core.system.control.AndroidSyncController): com.vigilant.core.system.control.SyncController
     @Binds internal abstract fun storage(impl: AndroidStorageAccess): StorageAccess
     @Binds internal abstract fun launcher(impl: AndroidAppLauncher): AppLauncher
 }
