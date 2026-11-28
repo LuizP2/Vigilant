@@ -1,0 +1,11 @@
+Required Notice: Copyright (c) 2026 Luiz Paulo Souza de Medeiros (https://github.com/LuizP2/Vigilant)
+
+Vigilant is licensed under the PolyForm Noncommercial License 1.0.0 (see LICENSE.md),
+https://polyformproject.org/licenses/noncommercial/1.0.0
+
+Anyone who distributes any part of this software must include this notice and the license
+terms (or their URL). Commercial use requires prior written permission from the licensor.
+
+Third-party libraries used by Vigilant (AndroidX, Jetpack Compose, Kotlin, Dagger/Hilt,
+Room, Shizuku-API, kotlinx and others) are distributed under their own licenses, mostly
+Apache License 2.0, and are not covered by the PolyForm terms above.

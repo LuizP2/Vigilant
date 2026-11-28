@@ -7,6 +7,7 @@ modos de otimização; análise do armazenamento por pasta e, com o [Shizuku](ht
 [![CI](https://github.com/LuizP2/Vigilant/actions/workflows/ci.yml/badge.svg)](https://github.com/LuizP2/Vigilant/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/LuizP2/Vigilant)](https://github.com/LuizP2/Vigilant/releases/latest)
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84)
+[![Licença: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/licen%C3%A7a-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE.md)
 
 | Processos | Modos | Espaço | Pasta | Detalhes |
 |---|---|---|---|---|
@@ -162,3 +163,17 @@ keystore fora do repositório. Localmente, a assinatura vem de `keystore.propert
 ## Segurança
 
 Veja [`SECURITY.md`](SECURITY.md) para reportar vulnerabilidades de forma privada.
+
+## Licença
+
+Copyright (c) 2026 Luiz Paulo Souza de Medeiros.
+Distribuído sob a [PolyForm Noncommercial License 1.0.0](LICENSE.md) ([texto oficial](https://polyformproject.org/licenses/noncommercial/1.0.0)).
+
+Resumo (não substitui o texto da licença):
+
+- ✅ **Pode**, sem fins comerciais: usar, estudar, modificar e compartilhar o código, para uso pessoal, pesquisa, ensino, hobby, ou em organizações sem fins lucrativos e instituições públicas.
+- ⚠️ **Precisa**: manter o aviso de [`NOTICE`](NOTICE) e os termos da licença (ou o link deles) em qualquer cópia ou versão modificada que distribuir.
+- ❌ **Não pode**: uso comercial, como vender o app ou o código, publicá-lo com anúncios ou compras, ou usá-lo num produto ou serviço pago, sem autorização prévia por escrito do autor. Para licenciamento comercial, entre em contato pelo GitHub.
+
+As bibliotecas de terceiros usadas pelo app seguem as próprias licenças (em geral Apache 2.0).
+
