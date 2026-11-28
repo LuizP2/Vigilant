@@ -5,3 +5,4 @@ plugins {
 dependencies {
     implementation(libs.paging.compose)
 }
+dependencies { implementation(libs.androidx.activity.compose) }

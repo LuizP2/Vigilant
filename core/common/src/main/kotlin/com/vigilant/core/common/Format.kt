@@ -59,9 +59,25 @@ object Format {
         }
     }
 
-    fun age(nowMs: Long, thenMs: Long): String = TODO()
+    /** "hoje", "há 5 dias", "há 3 meses", "há 2 anos". */
+    fun age(nowMs: Long, thenMs: Long): String {
+        val days = (nowMs - thenMs) / 86_400_000L
+        return when {
+            days < 1 -> "hoje"
+            days < 30 -> "há " + plural(days.toInt(), "dia", "dias")
+            days < 365 -> "há " + plural((days / 30).toInt(), "mês", "meses")
+            else -> "há " + plural((days / 365).toInt(), "ano", "anos")
+        }
+    }
 
-    fun compactCount(count: Int): String = TODO()
+    private val oneDecimalUp = DecimalFormat("0.0", DecimalFormatSymbols(ptBr)).apply { roundingMode = java.math.RoundingMode.HALF_UP }
+
+    /** "980", "142 mil", "1,3 mi". */
+    fun compactCount(count: Int): String = when {
+        count < 1_000 -> count.toString()
+        count < 1_000_000 -> "${count / 1_000} mil"
+        else -> oneDecimalUp.format(count / 1_000_000.0) + " mi"
+    }
 
     fun ago(nowMs: Long, thenMs: Long): String =
         if (thenMs <= 0) "nunca" else if (nowMs - thenMs < 60_000) "agora" else "há " + duration(nowMs - thenMs)

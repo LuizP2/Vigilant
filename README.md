@@ -12,6 +12,7 @@ App Android nativo (Kotlin + Jetpack Compose) para **monitorar e controlar recur
 - **Processos**: apps em primeiro/segundo plano e do sistema, filtros, ordenação (recente / uso hoje), encerrar com **Desfazer de verdade** (a ação espera 4 s antes de ir ao sistema). Apps do sistema e exceções ficam protegidos.
 - **Modos (presets)**: Jogo, Foto, Foco e Bateria prontos, além de modos criados pelo usuário. Cada modo pode encerrar apps em segundo plano parados há X min (com uma lista de apps para manter abertos), ligar/desligar o Não perturbe e o monitor flutuante, mudar o limite de apps em cache e o perfil, e abrir um app ou a câmera ao aplicar. Ao ativar, os ajustes atuais são salvos, e "Desativar" restaura tudo. Os primeiros modos também aparecem como **atalhos no ícone do app** (pressione e segure).
 - **Limpeza rápida**: encerra de uma vez os apps fora do sistema parados em segundo plano há mais de 0/10/30/60 min e mostra quanta RAM voltou.
+- **Espaço (armazenamento)**: varre o armazenamento interno uma vez e mostra as pastas da mais pesada para a mais leve, cada uma com o total de tudo que tem dentro. Toque para descer nas subpastas; cada nível mostra tamanho, % da pasta-mãe e quando foi modificado. A aba "Maiores arquivos" lista os arquivos mais pesados do aparelho, e arquivos de 1 GB+ parados há mais de 1 ano ganham o selo **Antigo**. O índice fica salvo no banco: a navegação é instantânea e o último resultado aparece na hora. Requer "acesso a todos os arquivos"; pastas que o Android protege (ex.: `Android/data`) não podem ser lidas e são informadas.
 - **Detalhes do app**: uso hoje, rede na última hora, armazenamento e cache, histórico (CPU/RAM do aparelho nos últimos 15 min, uso do app em 7 dias), serviços declarados, UID/versão/SDK, "Restringir segundo plano" e "Nunca encerrar".
 - **Inicialização**: apps com receivers de boot e gatilhos de despertar (rede, carregador, desbloqueio…), impacto estimado e desativação em lote dos de alto impacto.
 - **Aparência**: 7 temas, as paletas do design (Verde Android, Azul original, Roxo neon, Ciano tech, Âmbar, Magenta synthwave e Claro). A troca é instantânea, e o tema salvo é aplicado antes do primeiro frame (a splash espera, então não pisca).
@@ -52,6 +53,7 @@ graph TD
 | `core:designsystem` | Tema Verde Android, ícones, componentes reutilizáveis (cards, switch, gráficos, sheets…) |
 | `core:update` | Release mais recente (GitHub), comparação de versões, download verificado e instalação |
 | `core:monitor` | Serviço em primeiro plano, workers (WorkManager), boot receiver, monitor flutuante, notificações |
+| `feature:storage` | Aba Espaço: varredura, navegação por pastas e maiores arquivos |
 | `feature:presets` | Modos, limpeza rápida e editor de modo |
 | `feature:*` | Telas Compose + ViewModels (Hilt), cada uma com sua rota type-safe |
 

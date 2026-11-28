@@ -19,5 +19,9 @@ object SystemIntents {
 
     fun doNotDisturbAccess() = Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).newTask()
 
+    /** Android 11+: "All files access" for this app (needed to size every folder). */
+    fun allFilesAccess(selfPackage: String) =
+        Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$selfPackage")).newTask()
+
     private fun Intent.newTask() = addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 }

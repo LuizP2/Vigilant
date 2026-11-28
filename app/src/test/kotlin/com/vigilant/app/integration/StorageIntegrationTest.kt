@@ -82,7 +82,8 @@ class StorageIntegrationTest : IntegrationTest() {
         val summary = storage.scanNow()!!
         assertThat(summary.totalBytes).isEqualTo(9_600)
         assertThat(storage.largestFiles().asSnapshot().map { it.name }).doesNotContain("filme-antigo.mkv")
-        assertThat(storage.children(null).asSnapshot().first().name).isEqualTo("WhatsApp")
+        // DCIM (5 000) now outweighs WhatsApp (4 000) and the emptied Download (100).
+        assertThat(storage.children(null).asSnapshot().map { it.name }).containsExactly("DCIM", "WhatsApp", "solto.zip", "Download").inOrder()
     }
 
     @Test fun lastScanIsAvailableImmediately() = runTest {

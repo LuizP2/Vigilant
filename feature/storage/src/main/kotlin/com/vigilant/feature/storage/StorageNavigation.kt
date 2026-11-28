@@ -11,5 +11,5 @@ import kotlinx.serialization.Serializable
 fun NavController.navigateToStorageFolder(path: String) = navigate(StorageDestination(path))
 
 fun NavGraphBuilder.storageScreen(onOpenFolder: (String) -> Unit, onBack: () -> Unit) {
-    composable<StorageDestination> { }
+    composable<StorageDestination> { StorageRoute(onOpenFolder = onOpenFolder, onBack = onBack) }
 }

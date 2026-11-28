@@ -48,6 +48,9 @@ import com.vigilant.feature.presets.navigateToPresetEditor
 import com.vigilant.feature.presets.presetEditorScreen
 import com.vigilant.feature.presets.presetsScreen
 import com.vigilant.feature.settings.SettingsDestination
+import com.vigilant.feature.storage.StorageDestination
+import com.vigilant.feature.storage.navigateToStorageFolder
+import com.vigilant.feature.storage.storageScreen
 import com.vigilant.feature.settings.settingsScreen
 import com.vigilant.feature.startup.StartupDestination
 import com.vigilant.feature.startup.startupScreen
@@ -56,6 +59,7 @@ import kotlin.reflect.KClass
 enum class TopLevelDestination(val route: Any, val routeClass: KClass<*>, val label: String, val icon: ImageVector) {
     PROCESSES(ProcessesDestination, ProcessesDestination::class, "Processos", VigilantIcons.Pulse),
     PRESETS(PresetsDestination, PresetsDestination::class, "Modos", VigilantIcons.Modes),
+    STORAGE(StorageDestination(), StorageDestination::class, "Espaço", VigilantIcons.Folder),
     STARTUP(StartupDestination, StartupDestination::class, "Inicialização", VigilantIcons.Startup),
     SETTINGS(SettingsDestination, SettingsDestination::class, "Ajustes", VigilantIcons.Sliders),
 }
@@ -78,6 +82,7 @@ fun VigilantApp(navController: NavHostController = rememberNavController()) {
                 detailsScreen(onBack = navController::popBackStack)
                 presetsScreen(onEdit = navController::navigateToPresetEditor)
                 presetEditorScreen(onDone = navController::popBackStack)
+                storageScreen(onOpenFolder = navController::navigateToStorageFolder, onBack = navController::popBackStack)
                 startupScreen()
                 settingsScreen()
             }
@@ -98,7 +103,7 @@ private fun NavDestination?.isOn(top: TopLevelDestination) =
     this?.hierarchy?.any { it.hasRoute(top.routeClass) } == true
 
 @Composable
-private fun BottomBar(current: TopLevelDestination, onSelect: (TopLevelDestination) -> Unit) {
+internal fun BottomBar(current: TopLevelDestination, onSelect: (TopLevelDestination) -> Unit) {
     val c = Vigilant.colors
     Column(Modifier.background(c.surface)) {
         RowDivider()

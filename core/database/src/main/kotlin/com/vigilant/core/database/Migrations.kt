@@ -24,4 +24,9 @@ internal val MIGRATION_1_2_SQL = listOf(
     "CREATE INDEX IF NOT EXISTS `index_preset_keep_app_preset_id` ON `preset_keep_app` (`preset_id`)",
 )
 
-internal val MIGRATION_2_3_SQL = listOf<String>()
+internal val MIGRATION_2_3_SQL = listOf(
+    "CREATE TABLE IF NOT EXISTS `storage_node` (`scan_id` INTEGER NOT NULL, `path` TEXT NOT NULL, `parent_path` TEXT, `name` TEXT NOT NULL, `is_dir` INTEGER NOT NULL, `size_bytes` INTEGER NOT NULL, `file_count` INTEGER NOT NULL, `modified_at` INTEGER NOT NULL, PRIMARY KEY(`scan_id`, `path`))",
+    "CREATE INDEX IF NOT EXISTS `index_storage_node_scan_id_parent_path_size_bytes` ON `storage_node` (`scan_id`, `parent_path`, `size_bytes`)",
+    "CREATE INDEX IF NOT EXISTS `index_storage_node_scan_id_is_dir_size_bytes` ON `storage_node` (`scan_id`, `is_dir`, `size_bytes`)",
+    "CREATE TABLE IF NOT EXISTS `storage_scan` (`id` INTEGER NOT NULL, `scan_id` INTEGER NOT NULL, `root_path` TEXT NOT NULL, `total_bytes` INTEGER NOT NULL, `file_count` INTEGER NOT NULL, `dir_count` INTEGER NOT NULL, `skipped` INTEGER NOT NULL, `scanned_at` INTEGER NOT NULL, `duration_ms` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+)

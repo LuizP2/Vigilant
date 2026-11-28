@@ -43,6 +43,15 @@ import com.vigilant.feature.processes.ProcessesScreen
 import com.vigilant.feature.processes.ProcessesUiState
 import com.vigilant.feature.processes.Toast
 import com.vigilant.feature.settings.SettingsScreen
+import com.vigilant.feature.storage.StorageScreen
+import com.vigilant.feature.storage.StorageTab
+import com.vigilant.core.model.StorageEntry
+import com.vigilant.core.model.StorageScanState
+import com.vigilant.core.model.StorageScanSummary
+import com.vigilant.app.navigation.BottomBar
+import com.vigilant.app.navigation.TopLevelDestination
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import com.vigilant.feature.presets.EditorState
 import com.vigilant.feature.presets.PresetEditorScreen
 import com.vigilant.feature.presets.PresetsScreen
@@ -195,5 +204,48 @@ class ScreenshotTest {
             ),
             onBack = {}, onEdit = {}, onRemoveKeep = {}, onAddKeep = {}, onPickLaunchApp = {}, onSave = {}, onDelete = {},
         )
+    }
+
+    private val root = "/storage/emulated/0"
+    private fun entry(rel: String, gb: Double, files: Int, ageDays: Long, dir: Boolean = true) = StorageEntry(
+        path = "$root/$rel", parentPath = "$root/" + rel.substringBeforeLast('/', ""), name = rel.substringAfterLast('/'),
+        isDirectory = dir, sizeBytes = (gb * gb_).toLong(), fileCount = files, lastModifiedMs = now - ageDays * 86_400_000L,
+    )
+    private val gb_ = 1024.0 * 1024 * 1024
+    private val storageSummary = StorageScanSummary(root, (61.4 * gb_).toLong(), 142_300, 9_800, 2, now - 3 * 3_600_000L, 18_000)
+
+    @Test fun storageRoot() = shot("storage") {
+        val folders = listOf(
+            entry("Download", 21.7, 312, 2), entry("DCIM", 18.2, 9_870, 1), entry("WhatsApp", 9.6, 24_100, 0),
+            entry("Android", 6.3, 98_000, 5), entry("Movies", 3.1, 12, 400), entry("Music", 1.4, 830, 60),
+        )
+        StorageScreen(
+            isRoot = true, nowMs = now, hasAccess = true,
+            volume = StorageUsage(128 * gb, 41 * gb), scanState = StorageScanState.Done(storageSummary), summary = storageSummary,
+            folder = null, tab = StorageTab.FOLDERS,
+            children = flowOf(PagingData.from(folders)).collectAsLazyPagingItems(),
+            largest = flowOf(PagingData.empty<StorageEntry>()).collectAsLazyPagingItems(),
+            onTab = {}, onScan = {}, onOpenFolder = {}, onBack = {}, onGrant = {},
+        )
+    }
+
+    @Test fun storageFolder() = shot("storage-folder") {
+        val download = entry("Download", 21.7, 312, 2)
+        val items = listOf(
+            entry("Download/filme-2023.mkv", 14.8, 1, 820, dir = false), entry("Download/Telegram", 4.1, 288, 3),
+            entry("Download/backup-whatsapp.zip", 2.2, 1, 410, dir = false), entry("Download/boletos", 0.4, 21, 12),
+            entry("Download/setup.apk", 0.2, 1, 90, dir = false),
+        )
+        StorageScreen(
+            isRoot = false, nowMs = now, hasAccess = true, volume = null,
+            scanState = StorageScanState.Done(storageSummary), summary = storageSummary, folder = download, tab = StorageTab.FOLDERS,
+            children = flowOf(PagingData.from(items)).collectAsLazyPagingItems(),
+            largest = flowOf(PagingData.empty<StorageEntry>()).collectAsLazyPagingItems(),
+            onTab = {}, onScan = {}, onOpenFolder = {}, onBack = {}, onGrant = {},
+        )
+    }
+
+    @Test fun bottomBar() = shot("bottom-bar") {
+        Column { Spacer(Modifier.weight(1f)); BottomBar(TopLevelDestination.STORAGE) {} }
     }
 }

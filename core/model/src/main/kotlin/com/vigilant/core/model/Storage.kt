@@ -37,7 +37,10 @@ object StorageInsights {
     const val LARGE_BYTES = GB
     const val OLD_MS = 365L * 86_400_000L
 
-    fun isLargeAndOld(entry: StorageEntry, nowMs: Long): Boolean = TODO()
+    /** A big file nobody touched in a year: the classic forgotten download. Folders never qualify. */
+    fun isLargeAndOld(entry: StorageEntry, nowMs: Long): Boolean =
+        !entry.isDirectory && entry.sizeBytes >= LARGE_BYTES && nowMs - entry.lastModifiedMs >= OLD_MS
 
-    fun share(entry: StorageEntry, parentBytes: Long): Float = TODO()
+    fun share(entry: StorageEntry, parentBytes: Long): Float =
+        if (parentBytes <= 0) 0f else (entry.sizeBytes.toFloat() / parentBytes).coerceIn(0f, 1f)
 }

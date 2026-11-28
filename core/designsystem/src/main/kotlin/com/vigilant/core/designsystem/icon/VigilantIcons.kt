@@ -49,6 +49,9 @@ object VigilantIcons {
     val Music = icon("Music", "M9 18V5l12-2v13", "M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0", "M15 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0")
     val Sparkle = icon("Sparkle", "M12 3l1.9 5.8 5.8 1.9 -5.8 1.9L12 18.4l-1.9 -5.8 -5.8 -1.9 5.8 -1.9z", "M19 17v4", "M17 19h4")
     val Trash = icon("Trash", "M3 6h18", "M8 6V4h8v2", "M19 6l-1 14H6L5 6")
+    val Folder = icon("Folder", "M3 7a2 2 0 0 1 2 -2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2H5a2 2 0 0 1 -2 -2z")
+    val File = icon("File", "M14 3H7a2 2 0 0 0 -2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2V8z", "M14 3v5h5")
+    val Chevron = icon("Chevron", "M9 6l6 6 -6 6")
     val Modes = icon("Modes", "M12 3l1.9 5.8 5.8 1.9 -5.8 1.9L12 18.4l-1.9 -5.8 -5.8 -1.9 5.8 -1.9z")
 
     private fun icon(name: String, vararg paths: String, width: Float = 2f): ImageVector =

@@ -2,13 +2,10 @@ package com.vigilant.core.system.storage
 
 import android.Manifest
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.os.StatFs
-import android.provider.Settings
 import androidx.core.content.ContextCompat
 import com.vigilant.core.model.StorageUsage
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -39,10 +36,4 @@ internal class AndroidStorageAccess @Inject constructor(
         return StorageUsage(stat.totalBytes, stat.availableBytes)
     }
 
-    companion object {
-        /** Android 11+: "All files access" screen for this app. */
-        fun allFilesAccessIntent(packageName: String): Intent =
-            Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName"))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
 }
