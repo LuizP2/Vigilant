@@ -11,6 +11,18 @@ updates:
       kotlin:
         patterns: ["org.jetbrains.kotlin*", "com.google.devtools.ksp*"]
     open-pull-requests-limit: 5
+    # Minor/major AndroidX releases and AGP majors now require AGP 9.1+ and compileSdk 37,
+    # i.e. a platform migration done on purpose (not by a bot). Patch fixes still flow in.
+    # Remove these ignores once the project is on AGP 9 / compileSdk 37.
+    ignore:
+      - dependency-name: "androidx.*"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      - dependency-name: "com.android.tools.build:gradle"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "com.android.application"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "com.android.library"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: "/"
