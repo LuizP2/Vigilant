@@ -8,10 +8,13 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.view.Choreographer
-import android.view.Gravity
 import android.view.WindowManager
 import android.widget.TextView
 import com.vigilant.core.model.DeviceSnapshot
+import com.vigilant.core.model.OverlayMetric
+import com.vigilant.core.model.OverlayPosition
+import com.vigilant.core.model.UserSettings
+import com.vigilant.core.domain.OverlayText
 
 /**
  * Small always-on-top readout of CPU/RAM/temperature and, optionally, the display frame rate.
@@ -27,6 +30,8 @@ internal class FloatingMonitor(private val context: Context) {
     private var view: TextView? = null
     private var snapshot: DeviceSnapshot? = null
     private var fpsEnabled = false
+    private var metrics: Set<OverlayMetric> = UserSettings.DEFAULT_OVERLAY_METRICS
+    private var position: OverlayPosition? = null
 
     private val frameCallback = object : Choreographer.FrameCallback {
         override fun doFrame(frameTimeNanos: Long) {
@@ -42,12 +47,30 @@ internal class FloatingMonitor(private val context: Context) {
         }
     }
 
-    fun show(snapshot: DeviceSnapshot, showFps: Boolean) {
+    fun show(snapshot: DeviceSnapshot, metrics: Set<OverlayMetric>, position: OverlayPosition) {
         if (!Settings.canDrawOverlays(context)) return hide()
         this.snapshot = snapshot
-        if (view == null) view = create()
+        this.metrics = metrics
+        val v = view ?: create(position).also { view = it; this.position = position }
+        if (position != this.position) move(v, position)
+        // Frame callbacks only run while FPS is actually displayed.
+        val showFps = OverlayMetric.FPS in metrics
         if (showFps && !fpsEnabled) startFps() else if (!showFps && fpsEnabled) stopFps()
         render()
+    }
+
+    private fun move(v: TextView, position: OverlayPosition) {
+        val params = v.layoutParams as? WindowManager.LayoutParams ?: return
+        apply(params, position)
+        runCatching { wm.updateViewLayout(v, params) }
+        this.position = position
+    }
+
+    private fun apply(params: WindowManager.LayoutParams, position: OverlayPosition) {
+        val placement = OverlayPlacement.of(position, context.resources.displayMetrics.density)
+        params.gravity = placement.gravity
+        params.x = placement.xPx
+        params.y = placement.yPx
     }
 
     fun hide() {
@@ -71,10 +94,10 @@ internal class FloatingMonitor(private val context: Context) {
 
     private fun render() {
         val fps = if (fpsEnabled) meter.fps(System.nanoTime()) else null
-        view?.text = OverlayText.format(snapshot, fps)
+        view?.text = OverlayText.format(snapshot, fps, metrics)
     }
 
-    private fun create(): TextView {
+    private fun create(position: OverlayPosition): TextView {
         val density = context.resources.displayMetrics.density
         val tv = TextView(context).apply {
             typeface = Typeface.MONOSPACE
@@ -94,11 +117,7 @@ internal class FloatingMonitor(private val context: Context) {
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
             PixelFormat.TRANSLUCENT,
-        ).apply {
-            gravity = Gravity.TOP or Gravity.END
-            x = (8 * density).toInt()
-            y = (48 * density).toInt()
-        }
+        ).also { apply(it, position) }
         wm.addView(tv, params)
         return tv
     }

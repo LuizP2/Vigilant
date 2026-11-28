@@ -1,4 +1,4 @@
-package com.vigilant.core.monitor
+package com.vigilant.core.domain
 
 import com.google.common.truth.Truth.assertThat
 import com.vigilant.core.model.BatteryState

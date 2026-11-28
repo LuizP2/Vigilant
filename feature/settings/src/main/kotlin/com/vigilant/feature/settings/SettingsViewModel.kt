@@ -27,7 +27,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-enum class Automation { KILL_ON_LOCK, WEEKLY_CLEANUP, FLOATING_MONITOR, OVERLAY_FPS, DAILY_SUMMARY }
+enum class Automation { KILL_ON_LOCK, WEEKLY_CLEANUP, FLOATING_MONITOR, DAILY_SUMMARY }
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
@@ -84,6 +84,8 @@ class SettingsViewModel @Inject constructor(
     fun installStep(): Intent? = updates.nextInstallStep()
     fun setAutoUpdate(enabled: Boolean) = update { it.copy(autoUpdateCheck = enabled) }
     fun setTheme(theme: AppTheme) = update { it.copy(theme = theme) }
+    fun setOverlayMetric(metric: com.vigilant.core.model.OverlayMetric, enabled: Boolean) = update { it.withOverlayMetric(metric, enabled) }
+    fun setOverlayPosition(position: com.vigilant.core.model.OverlayPosition) = update { it.copy(overlayPosition = position) }
 
     fun setProfile(profile: UsageProfile) = update { it.copy(profile = profile) }
     fun setLimit(limit: BackgroundLimit) = update { it.copy(backgroundLimit = limit) }
@@ -93,7 +95,6 @@ class SettingsViewModel @Inject constructor(
             Automation.KILL_ON_LOCK -> it.copy(killOnScreenLock = enabled)
             Automation.WEEKLY_CLEANUP -> it.copy(weeklyCleanup = enabled)
             Automation.FLOATING_MONITOR -> it.copy(floatingMonitor = enabled)
-            Automation.OVERLAY_FPS -> it.copy(overlayFps = enabled)
             Automation.DAILY_SUMMARY -> it.copy(dailySummary = enabled)
         }
     }

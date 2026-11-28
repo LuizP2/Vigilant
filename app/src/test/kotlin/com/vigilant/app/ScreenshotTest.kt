@@ -44,6 +44,7 @@ import com.vigilant.feature.processes.ProcessesUiState
 import com.vigilant.feature.processes.Toast
 import com.vigilant.feature.settings.SettingsScreen
 import com.vigilant.feature.settings.ShizukuGuide
+import com.vigilant.feature.settings.OverlayCard
 import com.vigilant.feature.storage.StorageScreen
 import com.vigilant.feature.storage.StorageTab
 import com.vigilant.core.model.StorageEntry
@@ -195,7 +196,11 @@ class ScreenshotTest {
             PagingData.from(listOf("WhatsApp", "Spotify", "Mi Fitness").map { InstalledApp(it, it, false) }),
         ).collectAsLazyPagingItems()
         SettingsScreen(
-            settings = UserSettings(killOnScreenLock = true, floatingMonitor = true, theme = AppTheme.CIANO),
+            settings = UserSettings(
+                killOnScreenLock = true, floatingMonitor = true, theme = AppTheme.CIANO,
+                overlayMetrics = setOf(com.vigilant.core.model.OverlayMetric.CPU, com.vigilant.core.model.OverlayMetric.FPS, com.vigilant.core.model.OverlayMetric.BATTERY),
+                overlayPosition = com.vigilant.core.model.OverlayPosition.BOTTOM_START,
+            ),
             permissions = PermissionsStatus(usageAccess = true, notifications = true, overlay = false, privileged = PrivilegeStatus.UNAVAILABLE),
             exceptions = exceptions,
             onProfile = {}, onAutomation = { _, _ -> }, onLimit = {}, onCpuStep = {}, onRemoveException = {},
@@ -276,6 +281,16 @@ class ScreenshotTest {
     fun shizukuGuide() = shot("shizuku-guide") {
         Column(Modifier.padding(20.dp)) {
             ShizukuGuide(status = PrivilegeStatus.NOT_RUNNING, onInstall = {}, onDeveloperOptions = {}, onDone = {})
+        }
+    }
+
+    @Test fun overlaySettings() = shot("overlay-settings") {
+        Column(Modifier.padding(16.dp)) {
+            OverlayCard(
+                metrics = setOf(com.vigilant.core.model.OverlayMetric.CPU, com.vigilant.core.model.OverlayMetric.TEMPERATURE, com.vigilant.core.model.OverlayMetric.FPS),
+                position = com.vigilant.core.model.OverlayPosition.BOTTOM_START,
+                onMetric = { _, _ -> }, onPosition = {},
+            )
         }
     }
 }

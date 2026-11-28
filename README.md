@@ -56,7 +56,8 @@ Depois disso, novas versões chegam pelo próprio app: **Ajustes › Atualizaç�
 
 ### Ajustes
 - **7 temas** das paletas do design: Verde Android, Azul, Roxo neon, Ciano tech, Âmbar, Magenta synthwave e Claro.
-- Automações: encerrar ao bloquear, limpeza semanal, monitor flutuante com **FPS da tela**, resumo diário, limite de apps em cache, alerta de CPU alta.
+- Automações: encerrar ao bloquear, limpeza semanal, monitor flutuante, resumo diário, limite de apps em cache, alerta de CPU alta.
+- **Monitor flutuante personalizável**: escolha uma a uma o que ele mostra (CPU, RAM, temperatura, bateria e **FPS da tela**) e em qual das 8 posições da tela ele fica (cantos, centro de cima/baixo e laterais), com prévia ao vivo.
 - Atualização dentro do app.
 
 ### Com Shizuku (ADB, sem root)

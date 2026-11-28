@@ -40,14 +40,17 @@ data class UserSettings(
     val cpuAlertPercent: Int = 40,
     val theme: AppTheme = AppTheme.VERDE,
     val autoUpdateCheck: Boolean = true,
-    /** Show the display frame rate in the floating monitor. */
-    val overlayFps: Boolean = true,
     /** Shizuku: enter Doze right after the screen turns off. */
     val deepDozeOnLock: Boolean = false,
-    val overlayMetrics: Set<OverlayMetric> = emptySet(),
-    val overlayPosition: OverlayPosition = OverlayPosition.TOP_START,
+    /** What the floating monitor shows, chosen one by one. Never empty. */
+    val overlayMetrics: Set<OverlayMetric> = DEFAULT_OVERLAY_METRICS,
+    val overlayPosition: OverlayPosition = OverlayPosition.TOP_END,
 ) {
-    fun withOverlayMetric(metric: OverlayMetric, enabled: Boolean): UserSettings = TODO()
+    /** Turning off the last remaining metric is ignored: an empty monitor would be useless. */
+    fun withOverlayMetric(metric: OverlayMetric, enabled: Boolean): UserSettings {
+        val next = if (enabled) overlayMetrics + metric else overlayMetrics - metric
+        return if (next.isEmpty()) this else copy(overlayMetrics = next)
+    }
 
     /** The foreground monitor only needs to run when an automation depends on it. */
     val needsMonitorService: Boolean
@@ -57,6 +60,7 @@ data class UserSettings(
         const val CPU_ALERT_MIN = 10
         const val CPU_ALERT_MAX = 90
         const val CPU_ALERT_STEP = 10
+        val DEFAULT_OVERLAY_METRICS = setOf(OverlayMetric.CPU, OverlayMetric.RAM, OverlayMetric.TEMPERATURE, OverlayMetric.FPS)
     }
 }
 

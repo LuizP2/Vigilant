@@ -111,6 +111,14 @@ fun SettingsRoute(viewModel: SettingsViewModel = hiltViewModel()) {
         onOverlay = { context.startActivity(SystemIntents.overlay(context.packageName)) },
         onDoNotDisturb = { context.startActivity(SystemIntents.doNotDisturbAccess()) },
         onTheme = viewModel::setTheme,
+        overlay = {
+            OverlayCard(
+                metrics = settings.overlayMetrics,
+                position = settings.overlayPosition,
+                onMetric = viewModel::setOverlayMetric,
+                onPosition = viewModel::setOverlayPosition,
+            )
+        },
         shizuku = {
             ShizukuRow(
                 status = permissions.privileged,
@@ -181,6 +189,7 @@ fun SettingsScreen(
     onOverlay: () -> Unit,
     onDoNotDisturb: () -> Unit = {},
     onTheme: (AppTheme) -> Unit = {},
+    overlay: @Composable () -> Unit = {},
     shizuku: @Composable () -> Unit = {},
     advanced: @Composable () -> Unit = {},
     updates: @Composable () -> Unit = {},
@@ -225,7 +234,6 @@ fun SettingsScreen(
                         Triple(Automation.KILL_ON_LOCK, "Encerrar ao bloquear a tela", "Fecha apps em segundo plano após 5 min bloqueado") to settings.killOnScreenLock,
                         Triple(Automation.WEEKLY_CLEANUP, "Limpeza semanal", "Encerra apps em cache uma vez por semana, com o aparelho carregando") to settings.weeklyCleanup,
                         Triple(Automation.FLOATING_MONITOR, "Monitor flutuante", "Mostra CPU, RAM e temperatura sobre outros apps") to settings.floatingMonitor,
-                        Triple(Automation.OVERLAY_FPS, "FPS no monitor", "Quadros por segundo que a tela está entregando. O FPS interno de um jogo exige root/ADB") to settings.overlayFps,
                         Triple(Automation.DAILY_SUMMARY, "Resumo diário", "Notificação com os apps mais usados e o estado do aparelho") to settings.dailySummary,
                     )
                     rows.forEachIndexed { i, (meta, checked) ->
@@ -234,6 +242,9 @@ fun SettingsScreen(
                     }
                 }
             }
+        }
+        item {
+            Section("Monitor flutuante") { overlay() }
         }
         item {
             Section("Limites") {

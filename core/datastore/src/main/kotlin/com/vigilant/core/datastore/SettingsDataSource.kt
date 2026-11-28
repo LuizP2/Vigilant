@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.vigilant.core.model.BackgroundLimit
 import com.vigilant.core.model.UsageProfile
 import com.vigilant.core.model.UserSettings
+import com.vigilant.core.model.OverlayMetric
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -33,7 +34,8 @@ class SettingsDataSource @Inject constructor(
             prefs[Keys.cpuAlert] = next.cpuAlertPercent
             prefs[Keys.theme] = next.theme.name
             prefs[Keys.autoUpdate] = next.autoUpdateCheck
-            prefs[Keys.overlayFps] = next.overlayFps
+            prefs[Keys.overlayMetrics] = next.overlayMetrics.joinToString(",") { it.name }
+            prefs[Keys.overlayPosition] = next.overlayPosition.name
             prefs[Keys.deepDoze] = next.deepDozeOnLock
         }
     }
@@ -50,9 +52,19 @@ class SettingsDataSource @Inject constructor(
             cpuAlertPercent = this[Keys.cpuAlert] ?: d.cpuAlertPercent,
             theme = this[Keys.theme].toEnum(d.theme),
             autoUpdateCheck = this[Keys.autoUpdate] ?: d.autoUpdateCheck,
-            overlayFps = this[Keys.overlayFps] ?: d.overlayFps,
+            overlayMetrics = overlayMetrics(d),
+            overlayPosition = this[Keys.overlayPosition].toEnum(d.overlayPosition),
             deepDozeOnLock = this[Keys.deepDoze] ?: d.deepDozeOnLock,
         )
+    }
+
+    /** Stored set, or the default migrated from the 1.3–1.6 single "FPS no monitor" switch. */
+    private fun Preferences.overlayMetrics(d: UserSettings): Set<OverlayMetric> {
+        this[Keys.overlayMetrics]?.let { raw ->
+            val parsed = raw.split(',').mapNotNull { name -> OverlayMetric.entries.firstOrNull { it.name == name } }.toSet()
+            if (parsed.isNotEmpty()) return parsed
+        }
+        return if (this[Keys.legacyOverlayFps] == false) d.overlayMetrics - OverlayMetric.FPS else d.overlayMetrics
     }
 
     private inline fun <reified E : Enum<E>> String?.toEnum(default: E): E =
@@ -68,7 +80,9 @@ class SettingsDataSource @Inject constructor(
         val cpuAlert = intPreferencesKey("cpu_alert_percent")
         val theme = stringPreferencesKey("theme")
         val autoUpdate = booleanPreferencesKey("auto_update_check")
-        val overlayFps = booleanPreferencesKey("overlay_fps")
+        val legacyOverlayFps = booleanPreferencesKey("overlay_fps")
+        val overlayMetrics = stringPreferencesKey("overlay_metrics")
+        val overlayPosition = stringPreferencesKey("overlay_position")
         val deepDoze = booleanPreferencesKey("deep_doze_on_lock")
     }
 }
