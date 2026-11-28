@@ -25,6 +25,8 @@ class KillAppUseCase @Inject constructor(
         if (packageName == packages.selfPackage || rules.observe(packageName).first().neverKill) {
             return KillResult.Protected(packageName)
         }
+        // Last line of defence: the snapshot behind every cleanup can be stale, the live check is not.
+        if (usage.foregroundPackage() == packageName) return KillResult.Protected(packageName)
         val hasPrivilege = privileged.status() == PrivilegeStatus.GRANTED
         val ok = when (mode) {
             KillMode.SERVICES_ONLY -> if (hasPrivilege) {

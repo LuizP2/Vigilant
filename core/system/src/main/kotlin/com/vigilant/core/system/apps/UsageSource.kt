@@ -1,5 +1,6 @@
 package com.vigilant.core.system.apps
 
+import android.annotation.SuppressLint
 import android.app.AppOpsManager
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
@@ -83,19 +84,32 @@ internal class AndroidUsageSource @Inject constructor(
         }
     }
 
-    /** Last RESUMED without a matching PAUSED in the last minutes = foreground app. */
+    /**
+     * Reads activity events in growing windows: a long session in a single screen (a game, a video)
+     * leaves no events in the last minutes, and that must not read as "nothing on screen".
+     */
     private fun currentForegroundPackage(now: Long): String? {
-        val events = usm.queryEvents(now - 10 * 60_000L, now)
+        for (window in FOREGROUND_WINDOWS_MS) {
+            val state = ForegroundResolver.resolve(activityEvents(now - window, now))
+            if (state is ForegroundState.Known) return state.packageName
+        }
+        return null
+    }
+
+    @SuppressLint("InlinedApi") // ACTIVITY_STOPPED (API 29) simply never shows up on older releases.
+    private fun activityEvents(from: Long, to: Long): Sequence<ActivityEvent> = sequence {
+        val events = usm.queryEvents(from, to)
         val event = UsageEvents.Event()
-        var resumed: String? = null
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
-            when (event.eventType) {
-                UsageEvents.Event.ACTIVITY_RESUMED -> resumed = event.packageName
-                UsageEvents.Event.ACTIVITY_PAUSED -> if (resumed == event.packageName) resumed = null
-            }
+            val type = when (event.eventType) {
+                UsageEvents.Event.ACTIVITY_RESUMED -> ActivityEvent.Type.RESUMED
+                UsageEvents.Event.ACTIVITY_PAUSED -> ActivityEvent.Type.PAUSED
+                UsageEvents.Event.ACTIVITY_STOPPED -> ActivityEvent.Type.STOPPED
+                else -> null
+            } ?: continue
+            yield(ActivityEvent(type, event.packageName, event.className))
         }
-        return resumed
     }
 
     private fun startOfDay(ms: Long): Long = Calendar.getInstance().apply {
@@ -103,5 +117,8 @@ internal class AndroidUsageSource @Inject constructor(
         set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
     }.timeInMillis
 
-    private companion object { const val DAY_MS = 86_400_000L }
+    private companion object {
+        const val DAY_MS = 86_400_000L
+        val FOREGROUND_WINDOWS_MS = longArrayOf(10 * 60_000L, 3 * 3_600_000L, DAY_MS)
+    }
 }
