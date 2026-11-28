@@ -1,25 +1,35 @@
 package com.vigilant.core.domain
 
 import com.vigilant.core.data.repository.RuleRepository
+import com.vigilant.core.model.PrivilegeStatus
 import com.vigilant.core.model.SystemTweaksState
 import com.vigilant.core.system.control.PrivilegedController
 import javax.inject.Inject
 
+/** [systemLevel] = enforced by Android itself (appops) rather than by Vigilant killing the app. */
 data class RestrictionResult(val systemLevel: Boolean)
 
+/**
+ * Saves the rule (Vigilant's periodic enforcement keeps working without Shizuku) and, when the
+ * privileged shell is available, also blocks background execution in the system.
+ */
 class SetBackgroundRestrictionUseCase @Inject constructor(
     private val rules: RuleRepository,
     private val privileged: PrivilegedController,
 ) {
-    suspend operator fun invoke(packageName: String, label: String, restricted: Boolean): RestrictionResult = TODO()
+    suspend operator fun invoke(packageName: String, label: String, restricted: Boolean): RestrictionResult {
+        rules.setRestricted(packageName, label, restricted)
+        val system = privileged.status() == PrivilegeStatus.GRANTED && privileged.setBackgroundRestricted(packageName, restricted)
+        return RestrictionResult(systemLevel = system)
+    }
 }
 
 class StopServiceUseCase @Inject constructor(private val privileged: PrivilegedController) {
-    suspend operator fun invoke(packageName: String, className: String): Boolean = TODO()
+    suspend operator fun invoke(packageName: String, className: String): Boolean = privileged.stopService(packageName, className)
 }
 
 class SystemTweaksUseCase @Inject constructor(private val privileged: PrivilegedController) {
-    suspend fun read(): SystemTweaksState? = TODO()
-    suspend fun setAnimationScale(scale: Float): Boolean = TODO()
-    suspend fun setCachedAppsFreezer(enabled: Boolean): Boolean = TODO()
+    suspend fun read(): SystemTweaksState? = privileged.tweaks()
+    suspend fun setAnimationScale(scale: Float): Boolean = privileged.setAnimationScale(scale)
+    suspend fun setCachedAppsFreezer(enabled: Boolean): Boolean = privileged.setCachedAppsFreezer(enabled)
 }

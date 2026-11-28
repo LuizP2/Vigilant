@@ -19,6 +19,7 @@ class EnforcePoliciesUseCase @Inject constructor(
     private val rules: RuleRepository,
     private val processes: ProcessRepository,
     private val kill: KillAppUseCase,
+    private val privileged: com.vigilant.core.system.control.PrivilegedController,
 ) {
     suspend operator fun invoke(trigger: PolicyTrigger): Int {
         val s = settings.settings.first()
@@ -32,7 +33,10 @@ class EnforcePoliciesUseCase @Inject constructor(
                 overLimit + rules.restricted()
             }
         }
-        return targets.count { kill(it, KillMode.FORCE_STOP) is KillResult.Killed }
+        val killed = targets.count { kill(it, KillMode.FORCE_STOP) is KillResult.Killed }
+        // After the kills, so nothing is left to wake the device back up.
+        if (trigger == PolicyTrigger.SCREEN_OFF && s.deepDozeOnLock) privileged.forceDeepIdle()
+        return killed
     }
 
     private suspend fun refreshed(block: suspend () -> List<String>): Set<String> {

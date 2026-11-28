@@ -34,6 +34,7 @@ class SettingsDataSource @Inject constructor(
             prefs[Keys.theme] = next.theme.name
             prefs[Keys.autoUpdate] = next.autoUpdateCheck
             prefs[Keys.overlayFps] = next.overlayFps
+            prefs[Keys.deepDoze] = next.deepDozeOnLock
         }
     }
 
@@ -50,6 +51,7 @@ class SettingsDataSource @Inject constructor(
             theme = this[Keys.theme].toEnum(d.theme),
             autoUpdateCheck = this[Keys.autoUpdate] ?: d.autoUpdateCheck,
             overlayFps = this[Keys.overlayFps] ?: d.overlayFps,
+            deepDozeOnLock = this[Keys.deepDoze] ?: d.deepDozeOnLock,
         )
     }
 
@@ -67,6 +69,7 @@ class SettingsDataSource @Inject constructor(
         val theme = stringPreferencesKey("theme")
         val autoUpdate = booleanPreferencesKey("auto_update_check")
         val overlayFps = booleanPreferencesKey("overlay_fps")
+        val deepDoze = booleanPreferencesKey("deep_doze_on_lock")
     }
 }
 

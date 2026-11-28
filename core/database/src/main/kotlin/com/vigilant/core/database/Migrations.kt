@@ -37,4 +37,7 @@ internal val MIGRATION_2_3_SQL = listOf(
     "CREATE TABLE IF NOT EXISTS `storage_scan` (`id` INTEGER NOT NULL, `scan_id` INTEGER NOT NULL, `root_path` TEXT NOT NULL, `total_bytes` INTEGER NOT NULL, `file_count` INTEGER NOT NULL, `dir_count` INTEGER NOT NULL, `skipped` INTEGER NOT NULL, `scanned_at` INTEGER NOT NULL, `duration_ms` INTEGER NOT NULL, PRIMARY KEY(`id`))",
 )
 
-internal val MIGRATION_3_4_SQL = listOf<String>()
+internal val MIGRATION_3_4_SQL = listOf(
+    "ALTER TABLE `app_snapshot` ADD COLUMN `cpu_percent` REAL",
+    "ALTER TABLE `app_snapshot` ADD COLUMN `memory_bytes` INTEGER",
+)

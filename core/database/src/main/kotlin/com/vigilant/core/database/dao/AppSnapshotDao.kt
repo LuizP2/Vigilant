@@ -16,7 +16,8 @@ interface AppSnapshotDao {
 
     /**
      * Paged, filtered, sorted and joined in SQL.
-     * [kind] null = all kinds. [sortByUsage] false = most recent first.
+     * [kind] null = all kinds. [sort]: 0 recent, 1 usage today, 2 CPU, 3 memory (missing readings last).
+     * The app in use is pinned on top for the time-based sorts only.
      */
     @Query(
         """
@@ -29,12 +30,17 @@ interface AppSnapshotDao {
         LEFT JOIN app_rule r ON r.package_name = s.package_name
         WHERE :kind IS NULL OR s.kind = :kind
         ORDER BY
-            CASE WHEN s.kind = 'FOREGROUND' THEN 0 ELSE 1 END,
-            CASE WHEN :sortByUsage THEN s.foreground_today_ms ELSE s.last_used_at END DESC,
+            CASE WHEN :sort < 2 AND s.kind = 'FOREGROUND' THEN 0 ELSE 1 END,
+            CASE :sort
+                WHEN 1 THEN s.foreground_today_ms
+                WHEN 2 THEN COALESCE(s.cpu_percent, -1)
+                WHEN 3 THEN COALESCE(s.memory_bytes, -1)
+                ELSE s.last_used_at
+            END DESC,
             s.label COLLATE NOCASE
         """,
     )
-    fun page(kind: AppKind?, sortByUsage: Boolean): PagingSource<Int, AppProcessRow>
+    fun page(kind: AppKind?, sort: Int): PagingSource<Int, AppProcessRow>
 
     @Query(
         """

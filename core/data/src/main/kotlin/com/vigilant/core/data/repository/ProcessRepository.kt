@@ -42,6 +42,7 @@ internal class DefaultProcessRepository @Inject constructor(
     private val usage: UsageSource,
     private val packages: PackageSource,
     private val clock: Clock,
+    private val privileged: com.vigilant.core.system.control.PrivilegedController,
 ) : ProcessRepository {
     private val refreshMutex = Mutex()
     private val killedAt = ConcurrentHashMap<String, Long>()
@@ -52,7 +53,7 @@ internal class DefaultProcessRepository @Inject constructor(
             ProcessFilter.BACKGROUND -> AppKind.BACKGROUND
             ProcessFilter.SYSTEM -> AppKind.SYSTEM
         }
-        return Pager(DefaultPagingConfig) { dao.page(kind, sort == ProcessSort.USAGE_TODAY) }
+        return Pager(DefaultPagingConfig) { dao.page(kind, sortKey(sort)) }
             .flow.map { page -> page.map { it.toModel() } }
     }
 
@@ -67,6 +68,8 @@ internal class DefaultProcessRepository @Inject constructor(
             .filter { r -> killedAt[r.packageName]?.let { r.lastUsedAtMs > it || r.inForeground } ?: true }
         // Labels for every package in one batched PackageManager pass.
         val apps = packages.describe(records.map { it.packageName })
+        // One cpuinfo + one meminfo call for every app (empty without Shizuku).
+        val stats = privileged.processStats()
         val rows = records.mapNotNull { r ->
             val app = apps[r.packageName] ?: return@mapNotNull null
             AppSnapshotEntity(
@@ -81,6 +84,8 @@ internal class DefaultProcessRepository @Inject constructor(
                 foregroundTodayMs = r.foregroundTodayMs,
                 declaredServices = 0,
                 refreshedAtMs = now,
+                cpuPercent = stats[r.packageName]?.cpuPercent,
+                memoryBytes = stats[r.packageName]?.memoryBytes,
             )
         }
         dao.replaceAll(rows, now)
@@ -101,6 +106,14 @@ internal class DefaultProcessRepository @Inject constructor(
 
     /** 0 min = everything in background, including apps left a second ago. */
     private fun idleBefore(idleMinutes: Int) = clock.nowMs() - idleMinutes * 60_000L + if (idleMinutes == 0) 1 else 0
+
+    /** Keys understood by AppSnapshotDao.page. */
+    private fun sortKey(sort: ProcessSort) = when (sort) {
+        ProcessSort.RECENT -> 0
+        ProcessSort.USAGE_TODAY -> 1
+        ProcessSort.CPU -> 2
+        ProcessSort.MEMORY -> 3
+    }
 
     private companion object {
         const val RECENT_WINDOW_MS = 6 * 60 * 60_000L

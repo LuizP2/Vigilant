@@ -8,17 +8,56 @@ import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/**
+ * Privileged operations over an ADB-level shell. Every call returns false/empty/null when the
+ * shell is not authorised, a command is rejected or it exits non-zero: callers always fall back.
+ */
 @Singleton
 class ShellPrivilegedController @Inject constructor(private val shell: ShellExecutor) : PrivilegedController {
     override fun status(): PrivilegeStatus = shell.status()
     override val statusChanges: Flow<PrivilegeStatus> get() = shell.statusChanges
     override fun requestAccess() = shell.requestPermission()
-    override suspend fun stopService(packageName: String, className: String): Boolean = TODO()
-    override suspend fun forceStop(packageName: String): Boolean = TODO()
-    override suspend fun setBackgroundRestricted(packageName: String, restricted: Boolean): Boolean = TODO()
-    override suspend fun forceDeepIdle(): Boolean = TODO()
-    override suspend fun processStats(): Map<String, ProcessStat> = TODO()
-    override suspend fun tweaks(): SystemTweaksState? = TODO()
-    override suspend fun setAnimationScale(scale: Float): Boolean = TODO()
-    override suspend fun setCachedAppsFreezer(enabled: Boolean): Boolean = TODO()
+
+    override suspend fun forceStop(packageName: String) = ok { ShellCommands.forceStop(packageName) }
+
+    override suspend fun stopService(packageName: String, className: String) =
+        ok { ShellCommands.stopService(packageName, className) }
+
+    override suspend fun setBackgroundRestricted(packageName: String, restricted: Boolean) =
+        ok { ShellCommands.backgroundRestricted(packageName, restricted) }
+
+    override suspend fun forceDeepIdle() = ok { ShellCommands.FORCE_IDLE }
+
+    override suspend fun processStats(): Map<String, ProcessStat> {
+        if (!granted()) return emptyMap()
+        val cpu = output(ShellCommands.CPU_INFO)?.let(DumpsysParser::cpuByPackage).orEmpty()
+        val mem = output(ShellCommands.MEM_INFO)?.let(DumpsysParser::memoryByPackage).orEmpty()
+        return (cpu.keys + mem.keys).associateWith { ProcessStat(cpu[it], mem[it]) }
+    }
+
+    override suspend fun tweaks(): SystemTweaksState? {
+        if (!granted()) return null
+        val scale = output(ShellCommands.GET_ANIMATION_SCALE) ?: return null
+        val freezer = output(ShellCommands.GET_CACHED_APPS_FREEZER)
+        return SystemTweaksState(DumpsysParser.animationScale(scale), freezer?.let(DumpsysParser::cachedAppsFreezer))
+    }
+
+    override suspend fun setAnimationScale(scale: Float): Boolean {
+        val commands = runCatching { ShellCommands.setAnimationScale(scale) }.getOrNull() ?: return false
+        return commands.all { cmd -> ok { cmd } }
+    }
+
+    override suspend fun setCachedAppsFreezer(enabled: Boolean) = ok { ShellCommands.setCachedAppsFreezer(enabled) }
+
+    private fun granted() = shell.status() == PrivilegeStatus.GRANTED
+
+    /** Builds (may reject invalid names) and runs a command; true only on exit code 0. */
+    private suspend fun ok(build: () -> String): Boolean {
+        if (!granted()) return false
+        val command = runCatching(build).getOrNull() ?: return false
+        return runCatching { shell.exec(command).ok }.getOrDefault(false)
+    }
+
+    private suspend fun output(command: String): String? =
+        runCatching { shell.exec(command) }.getOrNull()?.takeIf { it.ok }?.output
 }

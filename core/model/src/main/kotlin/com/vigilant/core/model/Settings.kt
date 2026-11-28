@@ -38,7 +38,7 @@ data class UserSettings(
 ) {
     /** The foreground monitor only needs to run when an automation depends on it. */
     val needsMonitorService: Boolean
-        get() = killOnScreenLock || floatingMonitor || backgroundLimit != BackgroundLimit.DEFAULT
+        get() = killOnScreenLock || floatingMonitor || deepDozeOnLock || backgroundLimit != BackgroundLimit.DEFAULT
 
     companion object {
         const val CPU_ALERT_MIN = 10
