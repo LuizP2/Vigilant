@@ -27,7 +27,11 @@ interface ProcessRepository {
     fun paged(filter: ProcessFilter, sort: ProcessSort): Flow<PagingData<AppProcess>>
     val summary: Flow<ProcessSummary>
     fun hasUsageAccess(): Boolean
-    suspend fun refresh()
+    /**
+     * Re-reads the app list. [withStats] also reads per-app CPU and RAM (Shizuku `dumpsys`, costly:
+     * only for the screen showing them). Without it the last readings are kept.
+     */
+    suspend fun refresh(withStats: Boolean = true)
     /** Hides [packageName] from the list until it is used again. */
     suspend fun markKilled(packageName: String)
     suspend fun killableBackground(keep: Int = 0): List<String>
@@ -61,7 +65,7 @@ internal class DefaultProcessRepository @Inject constructor(
 
     override fun hasUsageAccess(): Boolean = usage.hasAccess()
 
-    override suspend fun refresh() = refreshMutex.withLock {
+    override suspend fun refresh(withStats: Boolean) = refreshMutex.withLock {
         val now = clock.nowMs()
         val records = usage.recentApps(RECENT_WINDOW_MS)
             .filter { it.packageName != packages.selfPackage }
@@ -69,7 +73,8 @@ internal class DefaultProcessRepository @Inject constructor(
         // Labels for every package in one batched PackageManager pass.
         val apps = packages.describe(records.map { it.packageName })
         // One cpuinfo + one meminfo call for every app (empty without Shizuku).
-        val stats = privileged.processStats()
+        val stats = if (withStats) privileged.processStats()
+        else dao.lastStats().associate { it.packageName to com.vigilant.core.model.ProcessStat(it.cpuPercent, it.memoryBytes) }
         val rows = records.mapNotNull { r ->
             val app = apps[r.packageName] ?: return@mapNotNull null
             AppSnapshotEntity(

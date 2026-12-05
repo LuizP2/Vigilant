@@ -64,7 +64,7 @@ import com.vigilant.core.model.ProcessSort
 import com.vigilant.core.model.ThermalStatus
 
 @Composable
-fun ProcessesRoute(onOpenDetails: (String) -> Unit, viewModel: ProcessesViewModel = hiltViewModel()) {
+fun ProcessesRoute(onOpenDetails: (String) -> Unit, onOpenConsumption: () -> Unit = {}, viewModel: ProcessesViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val dashboard by viewModel.dashboard.collectAsStateWithLifecycle()
     val summary by viewModel.summary.collectAsStateWithLifecycle()
@@ -90,6 +90,7 @@ fun ProcessesRoute(onOpenDetails: (String) -> Unit, viewModel: ProcessesViewMode
         onDismissSheet = viewModel::dismissSheet,
         onConfirmKill = viewModel::confirmKill,
         onUndo = viewModel::undo,
+        onOpenConsumption = onOpenConsumption,
     )
 }
 
@@ -108,6 +109,7 @@ fun ProcessesScreen(
     onDismissSheet: () -> Unit,
     onConfirmKill: () -> Unit,
     onUndo: () -> Unit,
+    onOpenConsumption: () -> Unit = {},
 ) {
     val context = LocalContext.current
     Box(Modifier.fillMaxSize()) {
@@ -124,6 +126,7 @@ fun ProcessesScreen(
                 )
             }
             item(key = "resources") { ResourcesCard(dashboard, Modifier.padding(horizontal = 16.dp)) }
+            item(key = "consumption") { ConsumptionEntry(onOpenConsumption, Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp)) }
             if (!state.hasUsageAccess) {
                 item(key = "usage-banner") {
                     BannerCard(
@@ -254,6 +257,23 @@ private fun ResourcesCard(dashboard: Dashboard?, modifier: Modifier = Modifier) 
                 },
                 modifier = Modifier.weight(1f),
             )
+        }
+    }
+}
+
+@Composable
+private fun ConsumptionEntry(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val c = Vigilant.colors
+    VigilantCard(
+        modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button, onClick = onClick),
+        contentPadding = PaddingValues(start = 14.dp, end = 10.dp, top = 12.dp, bottom = 12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("Temperatura e consumo dos apps", style = MaterialTheme.typography.titleSmall, color = c.text)
+                Text("Gráfico do dia e quem mais esquenta, gasta CPU e RAM", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+            }
+            Icon(VigilantIcons.Chevron, contentDescription = null, tint = c.textSecondary, modifier = Modifier.size(18.dp))
         }
     }
 }

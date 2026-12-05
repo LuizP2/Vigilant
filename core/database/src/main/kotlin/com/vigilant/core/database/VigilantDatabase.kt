@@ -31,8 +31,9 @@ import javax.inject.Singleton
         PresetEntity::class, PresetKeepAppEntity::class,
         StorageNodeEntity::class, StorageScanEntity::class,
         com.vigilant.core.database.entity.PresetTriggerAppEntity::class,
+        com.vigilant.core.database.entity.AppUsageStatEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
 )
 abstract class VigilantDatabase : RoomDatabase() {
@@ -42,6 +43,7 @@ abstract class VigilantDatabase : RoomDatabase() {
     abstract fun metricSampleDao(): MetricSampleDao
     abstract fun presetDao(): PresetDao
     abstract fun storageDao(): StorageDao
+    abstract fun appUsageStatDao(): com.vigilant.core.database.dao.AppUsageStatDao
 }
 
 @Module
@@ -50,7 +52,7 @@ object DatabaseModule {
     @Provides @Singleton
     fun database(@ApplicationContext context: Context): VigilantDatabase =
         Room.databaseBuilder(context, VigilantDatabase::class.java, "vigilant.db")
-            .addMigrations(Migrations.MIGRATION_1_2, Migrations.MIGRATION_2_3, Migrations.MIGRATION_3_4, Migrations.MIGRATION_4_5, Migrations.MIGRATION_5_6)
+            .addMigrations(Migrations.MIGRATION_1_2, Migrations.MIGRATION_2_3, Migrations.MIGRATION_3_4, Migrations.MIGRATION_4_5, Migrations.MIGRATION_5_6, Migrations.MIGRATION_6_7)
             .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
             .build()
 
@@ -60,4 +62,5 @@ object DatabaseModule {
     @Provides fun metricSampleDao(db: VigilantDatabase) = db.metricSampleDao()
     @Provides fun presetDao(db: VigilantDatabase) = db.presetDao()
     @Provides fun storageDao(db: VigilantDatabase) = db.storageDao()
+    @Provides fun appUsageStatDao(db: VigilantDatabase) = db.appUsageStatDao()
 }

@@ -37,7 +37,8 @@ class LightweightMonitoringIntegrationTest : IntegrationTest() {
 
         // `dumpsys meminfo` walks every process on the phone: never once a minute.
         assertThat(shell.commands.filter { it.startsWith("dumpsys cpuinfo") || it.startsWith("dumpsys meminfo") }).isEmpty()
-        assertThat(device.killed).isNotEmpty()
+        // The cleanups themselves still happen (with Shizuku they are real force-stops).
+        assertThat(shell.commands.filter { it.startsWith("am force-stop") }).isNotEmpty()
     }
 
     @Test fun restrictedAppsAreOnlyEndedWhenTheyAreActuallyRunning() = runTest {

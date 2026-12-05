@@ -32,4 +32,5 @@ internal abstract class DataModule {
     @Binds abstract fun settings(impl: DefaultSettingsRepository): SettingsRepository
     @Binds abstract fun presets(impl: DefaultPresetRepository): PresetRepository
     @Binds abstract fun storage(impl: DefaultStorageRepository): StorageRepository
+    @Binds abstract fun consumption(impl: com.vigilant.core.data.repository.DefaultConsumptionRepository): com.vigilant.core.data.repository.ConsumptionRepository
 }

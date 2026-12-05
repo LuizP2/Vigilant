@@ -236,7 +236,7 @@ private fun HistoryCard(state: DetailsUiState, history: List<MetricSample>, onMe
             else -> {
                 val values = history.mapNotNull { if (state.metric == ChartMetric.CPU) it.cpuPercent else it.memoryUsedFraction * 100f }
                 if (values.size < 2) {
-                    Text("Coletando amostras… abra o painel por alguns segundos.", style = MaterialTheme.typography.bodySmall, color = c.textSecondary, modifier = Modifier.height(96.dp))
+                    Text("Coletando amostras… o histórico guarda um ponto por minuto.", style = MaterialTheme.typography.bodySmall, color = c.textSecondary, modifier = Modifier.height(96.dp))
                 } else {
                     LineChart(
                         values = values,

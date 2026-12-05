@@ -59,3 +59,9 @@ data class ProcessCounts(
 )
 
 fun AppRuleEntity.toModel() = AppRule(packageName, neverKill, restrictBackground, startupBlocked)
+
+data class AppStatRow(
+    @ColumnInfo(name = "package_name") val packageName: String,
+    @ColumnInfo(name = "cpu_percent") val cpuPercent: Float?,
+    @ColumnInfo(name = "memory_bytes") val memoryBytes: Long?,
+)

@@ -18,7 +18,7 @@ class QuickCleanUseCase @Inject constructor(
     private val kill: KillAppUseCase,
 ) {
     suspend operator fun invoke(idleMinutes: Int, keep: Collection<String> = emptyList()): CleanResult {
-        processes.refresh()
+        processes.refresh(withStats = false)
         val targets = processes.idleBackground(idleMinutes, keep)
         if (targets.isEmpty()) return CleanResult(0, 0)
         val before = metrics.sampleOnce().memory.availableBytes

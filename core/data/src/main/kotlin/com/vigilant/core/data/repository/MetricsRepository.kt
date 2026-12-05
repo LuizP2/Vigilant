@@ -74,9 +74,15 @@ internal class DefaultMetricsRepository @Inject constructor(
         }
     }
 
+    private val lastRecordedMs = java.util.concurrent.atomic.AtomicReference<Long?>(null)
+
     override suspend fun sampleOnce(): DeviceSnapshot = source.read()
 
+    /** One row per minute at most: the charts need no more, and every write costs battery. */
     override suspend fun record(snapshot: DeviceSnapshot) {
+        val last = lastRecordedMs.get()
+        if (last != null && snapshot.timestampMs - last < RECORD_EVERY_MS) return
+        if (!lastRecordedMs.compareAndSet(last, snapshot.timestampMs)) return
         dao.insert(
             MetricSampleEntity(
                 timestamp = snapshot.timestampMs,
@@ -105,5 +111,6 @@ internal class DefaultMetricsRepository @Inject constructor(
         const val STOP_TIMEOUT_MS = 5_000L
         const val CACHE_EVERY_N_TICKS = 5
         const val HISTORY_LIMIT = 2_000
+        const val RECORD_EVERY_MS = 60_000L
     }
 }

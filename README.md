@@ -36,6 +36,21 @@ bateria (consumo em %/h) e temperatura. Embaixo ficam os apps em primeiro plano,
 Quando você encerra um app, o Desfazer funciona de verdade: o comando só vai para o sistema depois de 4 s.
 Apps do sistema e os que estão na lista "Nunca encerrar" ficam protegidos.
 
+### Temperatura e consumo
+
+Pelo cartão "Temperatura e consumo dos apps" você vê o gráfico de temperatura das últimas 24 h (agora, máxima com o horário
+e mínima) e três rankings, das últimas 24 h ou dos últimos 7 dias, em ordem decrescente:
+
+- **Esquentam**: processador usado enquanto o celular estava acima de 35 °C, pesando mais quanto mais quente;
+- **CPU**: tempo total de processador;
+- **RAM**: memória ocupada em média.
+
+Marque os apps que quer e toque em Restringir. Com o Shizuku, o próprio Android bloqueia o segundo plano deles; sem ele,
+o Vigilant os encerra quando estiverem rodando em segundo plano. O cadeado libera de novo.
+
+O Vigilant anota a temperatura e lê o consumo dos apps a cada 30 min, pelo agendador do Android. É só uma leitura por vez,
+o que não pesa no celular. Os rankings precisam do Shizuku, porque sem ele o Android não informa o uso de CPU e RAM de cada app.
+
 ### Modos
 
 Vêm quatro prontos (Jogo, Foto, Foco e Bateria) e dá para criar outros. Cada modo pode:
@@ -107,6 +122,17 @@ um serviço específico. Em vez de ficar encerrando um app toda hora, ele pede p
 em cache e mudar a velocidade das animações.
 
 Sem o Shizuku o resto continua funcionando normalmente, só com o que um app comum pode fazer.
+
+### Leve por padrão
+
+O Vigilant tenta não ser ele mesmo o que deixa o celular pesado:
+
+- com a tela desligada, o monitor faz uma leitura por minuto e não redesenha nada; com ela ligada, a notificação é atualizada
+  no máximo a cada 10 s;
+- as limpezas automáticas usam só a lista de apps; a leitura de CPU e RAM por app (`dumpsys`, que passa por todos os processos)
+  fica para a tela de Processos e para a leitura de 30 em 30 min;
+- apps restritos só são encerrados quando estão de fato rodando, e não a cada minuto;
+- o histórico grava no máximo um ponto por minuto.
 
 ## Permissões e privacidade
 

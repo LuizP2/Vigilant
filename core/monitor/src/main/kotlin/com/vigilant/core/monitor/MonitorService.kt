@@ -41,6 +41,10 @@ class MonitorService : LifecycleService() {
 
     private val cpuAlert = CpuAlertDetector()
     private val overheat = OverheatDetector()
+    private val pacing = MonitorPacing()
+    @Volatile private var screenOn = true
+    /** Wakes the sample loop when the screen turns on, so the overlay does not wait out a slow tick. */
+    private val screenOnSignal = kotlinx.coroutines.channels.Channel<Unit>(kotlinx.coroutines.channels.Channel.CONFLATED)
     private lateinit var overlay: FloatingMonitor
     @Volatile private var current = UserSettings()
 
@@ -50,6 +54,8 @@ class MonitorService : LifecycleService() {
     private val screenOff = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             lockJob?.cancel()
+            screenOn = intent.action == Intent.ACTION_SCREEN_ON
+            if (screenOn) screenOnSignal.trySend(Unit)
             if (intent.action == Intent.ACTION_SCREEN_OFF) {
                 lockJob = lifecycleScope.launch {
                     delay(SCREEN_OFF_GRACE_MS)
@@ -62,6 +68,7 @@ class MonitorService : LifecycleService() {
     override fun onCreate() {
         super.onCreate()
         overlay = FloatingMonitor(this)
+        screenOn = getSystemService(android.os.PowerManager::class.java)?.isInteractive ?: true
         notifications.ensureChannels()
         val type = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
         ServiceCompat.startForeground(this, Notifications.MONITOR_ID, notifications.monitor("Iniciando…"), type)
@@ -77,7 +84,9 @@ class MonitorService : LifecycleService() {
     /** Turns presets on/off as their trigger apps come and go. Cheap: one usage-events query. */
     private suspend fun watchForegroundApp() {
         while (true) {
-            when (val event = runCatching { autoMode.tick() }.getOrNull()) {
+            // With the screen off no app can come to the front: skip the usage-events query.
+            val event = if (screenOn) runCatching { autoMode.tick() }.getOrNull() else null
+            when (event) {
                 is com.vigilant.core.domain.AutoModeEvent.Activated -> notifications.mode("Modo ${event.preset} ativado", "Aberto: ${event.app}")
                 is com.vigilant.core.domain.AutoModeEvent.Deactivated -> notifications.mode("Modo ${event.preset} desativado", "Ajustes restaurados")
                 null -> Unit
@@ -98,14 +107,17 @@ class MonitorService : LifecycleService() {
             if (overheat.onSample(temp)) {
                 notifications.alert("Superaquecimento: ${Format.celsius(temp)}", "Acima de 70 °C o desempenho cai. Pause, tire a capa ou pare de carregar até esfriar.")
             }
-            if (s.floatingMonitor) overlay.show(snap, s.overlayMetrics, s.overlayPosition, hot = overheat.overheated) else overlay.hide()
-            notifications.updateMonitor(OverlayText.format(snap, fps = null))
+            // Nobody sees the overlay or the notification with the screen off: no redraws then.
+            if (s.floatingMonitor && screenOn) overlay.show(snap, s.overlayMetrics, s.overlayPosition, hot = overheat.overheated) else overlay.hide()
+            if (pacing.notificationDue(snap.timestampMs, screenOn)) notifications.updateMonitor(OverlayText.format(snap, fps = null))
             if (elapsed >= ENFORCE_EVERY_MS) {
                 enforce(PolicyTrigger.PERIODIC)
                 elapsed = 0
             }
-            delay(s.profile.samplingIntervalMs)
-            elapsed += s.profile.samplingIntervalMs
+            val wait = pacing.sampleDelayMs(s.profile.samplingIntervalMs, screenOn)
+            val started = android.os.SystemClock.elapsedRealtime()
+            kotlinx.coroutines.withTimeoutOrNull(wait) { screenOnSignal.receive() }
+            elapsed += android.os.SystemClock.elapsedRealtime() - started
         }
     }
 

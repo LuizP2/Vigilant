@@ -40,6 +40,11 @@ class MonitorScheduler @Inject constructor(
             ExistingPeriodicWorkPolicy.KEEP,
             PeriodicWorkRequestBuilder<HistoryPruneWorker>(1, TimeUnit.DAYS).build(),
         )
+        work.enqueueUniquePeriodicWork(
+            com.vigilant.core.monitor.work.ConsumptionWorker.NAME,
+            ExistingPeriodicWorkPolicy.KEEP,
+            PeriodicWorkRequestBuilder<com.vigilant.core.monitor.work.ConsumptionWorker>(30, TimeUnit.MINUTES).build(),
+        )
         kotlinx.coroutines.flow.combine(settings.settings, presets.hasAppTriggers) { s, triggers -> s to triggers }
             .distinctUntilChanged()
             .onEach { (s, triggers) -> apply(s, triggers) }

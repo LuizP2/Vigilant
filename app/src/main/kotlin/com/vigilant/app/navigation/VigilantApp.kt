@@ -43,6 +43,7 @@ import com.vigilant.feature.details.detailsScreen
 import com.vigilant.feature.details.navigateToDetails
 import com.vigilant.feature.processes.ProcessesDestination
 import com.vigilant.feature.processes.processesScreen
+import com.vigilant.feature.processes.navigateToConsumption
 import com.vigilant.feature.presets.PresetsDestination
 import com.vigilant.feature.presets.navigateToPresetEditor
 import com.vigilant.feature.presets.presetEditorScreen
@@ -78,7 +79,11 @@ fun VigilantApp(navController: NavHostController = rememberNavController()) {
     ) {
         Box(Modifier.weight(1f)) {
             NavHost(navController, startDestination = ProcessesDestination) {
-                processesScreen(onOpenDetails = navController::navigateToDetails)
+                processesScreen(
+                    onOpenDetails = navController::navigateToDetails,
+                    onOpenConsumption = navController::navigateToConsumption,
+                    onBack = navController::popBackStack,
+                )
                 detailsScreen(onBack = navController::popBackStack)
                 presetsScreen(onEdit = navController::navigateToPresetEditor)
                 presetEditorScreen(onDone = navController::popBackStack)

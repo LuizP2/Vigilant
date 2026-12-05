@@ -62,7 +62,7 @@ class KillAppUseCaseTest {
         override fun paged(filter: ProcessFilter, sort: ProcessSort): Flow<PagingData<AppProcess>> = emptyFlow()
         override val summary: Flow<ProcessSummary> = emptyFlow()
         override fun hasUsageAccess() = true
-        override suspend fun refresh() = Unit
+        override suspend fun refresh(withStats: Boolean) = Unit
         override suspend fun markKilled(packageName: String) { marked += packageName }
         override suspend fun killableBackground(keep: Int) = emptyList<String>()
         override suspend fun idleBackground(idleMinutes: Int, exclude: Collection<String>) = emptyList<String>()

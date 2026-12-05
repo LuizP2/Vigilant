@@ -94,4 +94,5 @@ object InMemoryDatabaseModule {
     @Provides fun metricSampleDao(db: VigilantDatabase) = db.metricSampleDao()
     @Provides fun presetDao(db: VigilantDatabase) = db.presetDao()
     @Provides fun storageDao(db: VigilantDatabase) = db.storageDao()
+    @Provides fun appUsageStatDao(db: VigilantDatabase) = db.appUsageStatDao()
 }

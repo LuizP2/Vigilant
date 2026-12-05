@@ -40,6 +40,7 @@ import com.vigilant.core.model.UserSettings
 import com.vigilant.feature.details.DetailsScreen
 import com.vigilant.feature.details.DetailsUiState
 import com.vigilant.feature.processes.ProcessesScreen
+import com.vigilant.feature.processes.ConsumptionScreen
 import com.vigilant.feature.processes.ProcessesUiState
 import com.vigilant.feature.processes.Toast
 import com.vigilant.feature.settings.SettingsScreen
@@ -169,6 +170,36 @@ class ScreenshotTest {
                 .mapIndexed { i, v -> MetricSample(now + i * 60_000L, 100f - v, 0.6f, 38f, 67) },
             state = DetailsUiState(usage = (0 until 7).map { UsageBucket(now - (6 - it) * 86_400_000L, (40L + it * 13) * 60_000) }),
             onBack = {}, onMetric = {}, onRestrict = {}, onNeverKill = {}, onForceStop = {}, onOpenSystem = {},
+        )
+    }
+
+    @Test fun consumption() = shot("consumption") {
+        fun app(pkg: String, label: String, cpuMin: Float, avgCpu: Float, mem: Long, heat: Float, restricted: Boolean = false) =
+            com.vigilant.core.model.AppConsumption(pkg, label, cpuMin, avgCpu, mem shl 20, heat, restricted, neverKill = false)
+        val items = flowOf(
+            PagingData.from(
+                listOf(
+                    app("com.zhiliaoapp.musically", "TikTok", 96f, 18f, 529, 4_100f),
+                    app("com.instagram.android", "Instagram", 61f, 9f, 412, 2_300f),
+                    app("com.facebook.katana", "Facebook", 22f, 6f, 380, 900f, restricted = true),
+                    app("com.whatsapp", "WhatsApp", 14f, 2f, 240, 450f),
+                    app("com.spotify.music", "Spotify", 9f, 3f, 301, 250f),
+                ),
+            ),
+        ).collectAsLazyPagingItems()
+        val temps = listOf(33, 33, 34, 35, 34, 33, 32, 32, 33, 36, 38, 41, 44, 43, 40, 38, 37, 36, 37, 39, 42, 40, 37, 36)
+        ConsumptionScreen(
+            state = com.vigilant.feature.processes.ConsumptionUiState(
+                privileged = true,
+                selected = mapOf("com.zhiliaoapp.musically" to "TikTok", "com.instagram.android" to "Instagram"),
+            ),
+            temperature = com.vigilant.core.model.TemperatureSeries(
+                points = temps.map(Int::toFloat), currentC = 36f, maxC = 44f, maxAtMs = null, minC = 32f,
+            ),
+            heatTotal = 8_000f,
+            items = items,
+            onBack = {}, onMetric = {}, onWindow = {}, onToggle = {}, onFree = {}, onOpenDetails = {},
+            onRestrict = {}, onClearSelection = {},
         )
     }
 

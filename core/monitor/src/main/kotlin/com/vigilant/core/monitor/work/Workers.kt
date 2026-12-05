@@ -55,7 +55,7 @@ class DailySummaryWorker @AssistedInject constructor(
     private val packages: com.vigilant.core.system.apps.PackageSource,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        processes.refresh()
+        processes.refresh(withStats = false)
         val top = usage.recentApps(DAY_MS).sortedByDescending { it.foregroundTodayMs }.take(TOP_N)
         val labels = packages.describe(top.map { it.packageName })
         val snap = metrics.sampleOnce()
@@ -97,16 +97,32 @@ class UpdateCheckWorker @AssistedInject constructor(
     }
 }
 
-/** Keeps the history table bounded (24 h). */
+/** Keeps the history tables bounded: 24 h of device samples, 7 days of per-app consumption. */
 @HiltWorker
 class HistoryPruneWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted params: WorkerParameters,
     private val metrics: MetricsRepository,
+    private val consumption: com.vigilant.core.data.repository.ConsumptionRepository,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         metrics.prune(olderThanMs = 24 * 60 * 60_000L)
+        consumption.prune(olderThanMs = 7 * 24 * 60 * 60_000L)
         return Result.success()
     }
     companion object { const val NAME = "history-prune" }
+}
+
+/** Every 30 min: a temperature point and, with Shizuku, one reading of each app's CPU and RAM. */
+@HiltWorker
+class ConsumptionWorker @AssistedInject constructor(
+    @Assisted context: Context,
+    @Assisted params: WorkerParameters,
+    private val collect: com.vigilant.core.domain.CollectConsumptionUseCase,
+) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        runCatching { collect() }
+        return Result.success()
+    }
+    companion object { const val NAME = "consumption" }
 }

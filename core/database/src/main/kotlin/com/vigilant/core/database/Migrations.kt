@@ -11,6 +11,12 @@ object Migrations {
         }
     }
 
+    val MIGRATION_6_7 = object : Migration(6, 7) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            MIGRATION_6_7_SQL.forEach(db::execSQL)
+        }
+    }
+
     val MIGRATION_5_6 = object : Migration(5, 6) {
         override fun migrate(db: SupportSQLiteDatabase) {
             MIGRATION_5_6_SQL.forEach(db::execSQL)
@@ -65,4 +71,9 @@ internal val MIGRATION_5_6_SQL = listOf(
     "ALTER TABLE `preset` ADD COLUMN `battery_saver` INTEGER NOT NULL DEFAULT 0",
     // The built-in battery mode now turns on the phone's own saver too; user presets stay as they were.
     "UPDATE `preset` SET `battery_saver` = 1 WHERE `built_in` = 1 AND `icon` = 'BATTERY'",
+)
+
+internal val MIGRATION_6_7_SQL = listOf(
+    "CREATE TABLE IF NOT EXISTS `app_usage_stat` (`package_name` TEXT NOT NULL, `hour` INTEGER NOT NULL, `label` TEXT NOT NULL, `minutes` REAL NOT NULL, `cpu` REAL NOT NULL, `heat` REAL NOT NULL, `memory` REAL NOT NULL, `memory_minutes` REAL NOT NULL, PRIMARY KEY(`package_name`, `hour`))",
+    "CREATE INDEX IF NOT EXISTS `index_app_usage_stat_hour` ON `app_usage_stat` (`hour`)",
 )

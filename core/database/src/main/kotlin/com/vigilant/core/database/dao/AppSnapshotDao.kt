@@ -95,6 +95,10 @@ interface AppSnapshotDao {
     )
     fun countIdleBackground(idleBeforeMs: Long): Flow<Int>
 
+    /** Last per-app readings, kept across light refreshes (which skip the costly dumpsys). */
+    @Query("SELECT package_name, cpu_percent, memory_bytes FROM app_snapshot WHERE cpu_percent IS NOT NULL OR memory_bytes IS NOT NULL")
+    suspend fun lastStats(): List<com.vigilant.core.database.entity.AppStatRow>
+
     @Upsert suspend fun upsert(items: List<AppSnapshotEntity>)
 
     @Query("DELETE FROM app_snapshot WHERE refreshed_at < :refreshedAt")

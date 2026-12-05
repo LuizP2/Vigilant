@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.vigilant.core.designsystem.theme.Vigilant
 
 /**
- * Line chart for 0..[max] values. [gridLines] draws horizontal guides (details screen);
+ * Line chart for [min]..[max] values. [gridLines] draws horizontal guides (details screen);
  * zero = bare sparkline (dashboard).
  */
 @Composable
@@ -34,6 +34,7 @@ fun LineChart(
     modifier: Modifier = Modifier,
     max: Float = 100f,
     gridLines: Int = 0,
+    min: Float = 0f,
 ) {
     val grid = Vigilant.colors.outline
     Canvas(modifier.semantics { contentDescription = description }) {
@@ -48,7 +49,7 @@ fun LineChart(
         val path = Path()
         values.forEachIndexed { i, v ->
             val x = i * step
-            val y = stroke / 2 + usable * (1f - (v / max).coerceIn(0f, 1f))
+            val y = stroke / 2 + usable * (1f - ((v - min) / (max - min)).coerceIn(0f, 1f))
             if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
         }
         drawPath(path, color, style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))

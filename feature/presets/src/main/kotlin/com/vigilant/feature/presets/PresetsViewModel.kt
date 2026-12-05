@@ -71,7 +71,7 @@ class PresetsViewModel @Inject constructor(
     }
 
     fun onResume() = viewModelScope.launch {
-        runCatching { processes.refresh() }
+        runCatching { processes.refresh(withStats = false) }
         _state.update { it.copy(tick = it.tick + 1) }
     }
 
