@@ -147,12 +147,13 @@ class FakeShell @Inject constructor() : com.vigilant.core.system.privileged.Shel
 @Singleton
 class FakeDeviceMetricsSource @Inject constructor(private val device: FakeDevice, private val clock: TestClock) : DeviceMetricsSource {
     var cpuPercent: Float? = 25f
+    var temperatureC: Float? = 36f
     override suspend fun read() = DeviceSnapshot(
         timestampMs = clock.nowMs(),
         cpu = CpuUsage(cpuPercent, 8),
         memory = MemoryUsage(8 * FakeDevice.GB, device.availableMemory, lowMemory = false),
         battery = BatteryState(80, false, 30f),
-        thermal = ThermalState(36f, ThermalStatus.NORMAL),
+        thermal = ThermalState(temperatureC, ThermalStatus.fromCelsius(temperatureC)),
         storage = StorageUsage(128 * FakeDevice.GB, 64 * FakeDevice.GB),
     )
 }

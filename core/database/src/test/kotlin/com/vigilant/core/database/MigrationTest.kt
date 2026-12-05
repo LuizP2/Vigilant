@@ -84,4 +84,15 @@ class MigrationTest {
             }
         }
     }
+
+    @Test fun migrate6To7AddsTheHourlyAppConsumptionTable() {
+        helper.createDatabase(DB, 6).close()
+        helper.runMigrationsAndValidate(DB, 7, true, Migrations.MIGRATION_6_7).use { db ->
+            db.execSQL("INSERT INTO app_usage_stat (package_name, hour, label, minutes, cpu, heat, memory, memory_minutes) VALUES ('com.a.b', 10, 'AB', 30, 900, 90, 0, 0)")
+            db.query("SELECT label, cpu FROM app_usage_stat").use { c ->
+                c.moveToFirst()
+                assertThat(c.getString(0) to c.getFloat(1)).isEqualTo("AB" to 900f)
+            }
+        }
+    }
 }
