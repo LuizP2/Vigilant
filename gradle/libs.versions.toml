@@ -21,7 +21,7 @@ junit = "4.13.2"
 truth = "1.4.4"
 shizuku = "13.1.5"
 robolectric = "4.18.1"
-roborazzi = "1.79.0"
+roborazzi = "1.81.0"
 
 compileSdk = "37"
 # Android 37 has minor SDK releases; Compose 1.13 needs 37.1.
