@@ -38,5 +38,15 @@ object DumpsysParser {
         else -> null
     }
 
+    /** `private_dns_mode` + `private_dns_specifier`. Unset ("null") is Android's default: automatic. */
+    fun privateDns(mode: String, specifier: String): com.vigilant.core.model.PrivateDns {
+        val host = specifier.trim().takeIf { it.isNotEmpty() && it != "null" }
+        return when (mode.trim()) {
+            "off" -> com.vigilant.core.model.PrivateDns.Off
+            "hostname" -> host?.let { com.vigilant.core.model.PrivateDns.hostname(it) } ?: com.vigilant.core.model.PrivateDns.Automatic
+            else -> com.vigilant.core.model.PrivateDns.Automatic
+        }
+    }
+
     private fun isPackage(name: String) = '.' in name && name.first().isLetter()
 }

@@ -37,7 +37,33 @@ class SettingsViewModel @Inject constructor(
     private val updates: UpdateRepository,
     private val tweaksUseCase: com.vigilant.core.domain.SystemTweaksUseCase,
     private val batterySaverUseCase: com.vigilant.core.domain.BatterySaverUseCase,
+    private val adBlockDns: com.vigilant.core.domain.AdBlockDnsUseCase,
 ) : ViewModel() {
+
+    private val _dns = MutableStateFlow<com.vigilant.core.domain.DnsState?>(null)
+    /** Private DNS now and what Reverter would restore. */
+    val dns: StateFlow<com.vigilant.core.domain.DnsState?> = _dns.asStateFlow()
+    private val _dnsMessage = MutableStateFlow<String?>(null)
+    val dnsMessage: StateFlow<String?> = _dnsMessage.asStateFlow()
+
+    fun refreshDns() = viewModelScope.launch { _dns.value = runCatching { adBlockDns.state() }.getOrNull() }
+
+    fun applyDns(hostname: String) = viewModelScope.launch {
+        _dnsMessage.value = when (adBlockDns.apply(hostname)) {
+            com.vigilant.core.domain.DnsChange.Applied -> "DNS aplicado. Anúncios desses endereços deixam de carregar"
+            com.vigilant.core.domain.DnsChange.NeedsManual -> "Sem o Shizuku: copie o endereço e cole em DNS privado"
+            com.vigilant.core.domain.DnsChange.Invalid -> "Endereço inválido"
+            com.vigilant.core.domain.DnsChange.Failed -> "O Android recusou a mudança. Nada foi alterado"
+        }
+        _dns.value = adBlockDns.state()
+    }
+
+    fun revertDns() = viewModelScope.launch {
+        _dnsMessage.value = if (adBlockDns.revert()) "DNS revertido para o que estava antes" else "Não foi possível reverter"
+        _dns.value = adBlockDns.state()
+    }
+
+    fun showDnsMessage(text: String) { _dnsMessage.value = text }
 
     /** Live state of the phone's battery saver (quick settings tile, schedules, modes). */
     val batterySaver: StateFlow<Boolean> = batterySaverUseCase.state
@@ -68,6 +94,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun refreshPermissions() {
+        refreshDns()
         val now = repo.permissions()
         val becameGranted = now.privileged == PrivilegeStatus.GRANTED && _permissions.value.privileged != PrivilegeStatus.GRANTED
         _permissions.value = now

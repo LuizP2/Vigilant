@@ -47,6 +47,8 @@ class KillAppUseCaseTest {
         override suspend fun setAnimationScale(scale: Float) = false
         override suspend fun setCachedAppsFreezer(enabled: Boolean) = false
         override suspend fun setBatterySaver(enabled: Boolean) = false
+        override suspend fun privateDns(): com.vigilant.core.model.PrivateDns? = null
+        override suspend fun setPrivateDns(dns: com.vigilant.core.model.PrivateDns) = false
     }
     private fun rules(neverKill: Set<String>) = object : RuleRepository {
         override fun observe(packageName: String) = flowOf(AppRule(packageName, neverKill = packageName in neverKill))

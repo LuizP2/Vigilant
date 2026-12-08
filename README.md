@@ -111,6 +111,18 @@ ele fica: cantos, centro de cima, centro de baixo e laterais. A prévia atualiza
 
 A atualização também é feita por aqui, sem sair do app.
 
+### DNS sem anúncios
+
+Em Ajustes › Rede dá para trocar o DNS privado do Android por um que bloqueia anúncios e rastreadores, o que também tira
+boa parte dos anúncios dos jogos. Vale no Wi-Fi e nos dados móveis. Opções prontas: AdGuard DNS, Mullvad e Control D,
+ou qualquer outro endereço.
+
+Com o Shizuku, um toque em Aplicar troca o DNS. O Vigilant guarda o que estava configurado antes da primeira troca, e o botão
+Reverter volta exatamente para isso (Automático, Desligado ou o seu próprio servidor), mesmo que você tenha testado
+mais de um no meio. Sem o Shizuku, o app copia o endereço e abre a página de rede para você colar em DNS privado.
+
+Alguns jogos param de dar a recompensa de "assistir anúncio" com o DNS ligado. Se acontecer, é só reverter.
+
 ### Com o Shizuku (ADB, sem root)
 
 Instale e inicie o Shizuku pela Depuração sem fio e autorize o Vigilant em Ajustes › Permissões. Se você nunca usou o Shizuku,

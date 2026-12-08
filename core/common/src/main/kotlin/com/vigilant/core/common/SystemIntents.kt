@@ -24,6 +24,9 @@ object SystemIntents {
         Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$selfPackage")).newTask()
 
     /** Opens Developer options (only works once they are enabled). */
+    /** "Rede e internet", where Private DNS lives (there is no public intent for that page itself). */
+    fun network() = Intent(Settings.ACTION_WIRELESS_SETTINGS).newTask()
+
     fun batterySaver() = Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS).newTask()
 
     fun developerOptions() = Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).newTask()

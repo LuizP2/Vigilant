@@ -45,4 +45,8 @@ interface PrivilegedController {
     suspend fun setCachedAppsFreezer(enabled: Boolean): Boolean
     /** Turns the phone's own battery saver on or off. */
     suspend fun setBatterySaver(enabled: Boolean): Boolean
+    /** Android's Private DNS (Android 9+); null without privilege or when it can't be read. */
+    suspend fun privateDns(): com.vigilant.core.model.PrivateDns?
+    /** false without privilege, on an invalid host, or if any command fails. */
+    suspend fun setPrivateDns(dns: com.vigilant.core.model.PrivateDns): Boolean
 }

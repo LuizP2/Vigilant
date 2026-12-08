@@ -75,6 +75,8 @@ fun SettingsRoute(viewModel: SettingsViewModel = hiltViewModel()) {
     val update by viewModel.updateState.collectAsStateWithLifecycle()
     val tweaks by viewModel.tweaks.collectAsStateWithLifecycle()
     val batterySaver by viewModel.batterySaver.collectAsStateWithLifecycle()
+    val dns by viewModel.dns.collectAsStateWithLifecycle()
+    val dnsMessage by viewModel.dnsMessage.collectAsStateWithLifecycle()
     var picker by rememberSaveable { mutableStateOf(false) }
     var shizukuGuide by rememberSaveable { mutableStateOf(false) }
     val openShizukuDownload = { context.startActivity(SystemIntents.url(SystemIntents.SHIZUKU_DOWNLOAD)) }
@@ -136,6 +138,20 @@ fun SettingsRoute(viewModel: SettingsViewModel = hiltViewModel()) {
                 onBatterySaver = { on ->
                     viewModel.setBatterySaver(on) { runCatching { context.startActivity(SystemIntents.batterySaver()) } }
                 },
+            )
+        },
+        network = {
+            AdBlockDnsCard(
+                state = dns,
+                message = dnsMessage,
+                onApply = viewModel::applyDns,
+                onRevert = viewModel::revertDns,
+                onCopy = { host ->
+                    context.getSystemService(android.content.ClipboardManager::class.java)
+                        ?.setPrimaryClip(android.content.ClipData.newPlainText("DNS", host))
+                    viewModel.showDnsMessage("Endereço copiado: $host")
+                },
+                onOpenNetworkSettings = { runCatching { context.startActivity(SystemIntents.network()) } },
             )
         },
         advanced = {
@@ -202,6 +218,7 @@ fun SettingsScreen(
     overlay: @Composable () -> Unit = {},
     shizuku: @Composable () -> Unit = {},
     nativeModes: @Composable () -> Unit = {},
+    network: @Composable () -> Unit = {},
     advanced: @Composable () -> Unit = {},
     updates: @Composable () -> Unit = {},
 ) {
@@ -240,6 +257,9 @@ fun SettingsScreen(
         }
         item {
             Section("Modos do Android") { nativeModes() }
+        }
+        item {
+            Section("Rede") { network() }
         }
         item {
             Section("Automação") {

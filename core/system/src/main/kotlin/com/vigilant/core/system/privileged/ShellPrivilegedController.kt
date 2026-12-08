@@ -52,6 +52,19 @@ class ShellPrivilegedController @Inject constructor(private val shell: ShellExec
     override suspend fun setBatterySaver(enabled: Boolean) =
         ok { ShellCommands.setBatterySaver(enabled, android.os.Build.VERSION.SDK_INT) }
 
+    override suspend fun privateDns(): com.vigilant.core.model.PrivateDns? {
+        if (!granted() || android.os.Build.VERSION.SDK_INT < 28) return null
+        val mode = output(ShellCommands.GET_PRIVATE_DNS_MODE) ?: return null
+        val host = output(ShellCommands.GET_PRIVATE_DNS_HOST) ?: return null
+        return DumpsysParser.privateDns(mode, host)
+    }
+
+    override suspend fun setPrivateDns(dns: com.vigilant.core.model.PrivateDns): Boolean {
+        if (android.os.Build.VERSION.SDK_INT < 28) return false
+        val commands = runCatching { ShellCommands.setPrivateDns(dns) }.getOrNull() ?: return false
+        return commands.all { cmd -> ok { cmd } }
+    }
+
     private fun granted() = shell.status() == PrivilegeStatus.GRANTED
 
     /** Builds (may reject invalid names) and runs a command; true only on exit code 0. */

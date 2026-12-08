@@ -203,6 +203,20 @@ class ScreenshotTest {
         )
     }
 
+    @Test fun adBlockDns() = shot("adblock-dns") {
+        Box(Modifier.padding(16.dp)) {
+            com.vigilant.feature.settings.AdBlockDnsCard(
+                state = com.vigilant.core.domain.DnsState(
+                    current = com.vigilant.core.model.PrivateDns.hostname("dns.adguard-dns.com"),
+                    backup = com.vigilant.core.model.PrivateDns.Automatic,
+                    granted = true,
+                ),
+                message = "DNS aplicado. Anúncios desses endereços deixam de carregar",
+                onApply = {}, onRevert = {}, onCopy = {}, onOpenNetworkSettings = {},
+            )
+        }
+    }
+
     @Test fun startup() = shot("startup") {
         fun e(pkg: String, label: String, impact: Impact, trig: String, blocked: Boolean = false) =
             StartupEntry(pkg, label, StartupTrigger.BOOT, trig, 1, impact, blocked)

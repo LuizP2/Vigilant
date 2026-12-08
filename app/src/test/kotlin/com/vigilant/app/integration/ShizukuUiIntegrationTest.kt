@@ -33,7 +33,7 @@ import javax.inject.Inject
 @HiltAndroidTest
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(application = HiltTestApplication::class, sdk = [34], qualifiers = "w411dp-h2400dp")
+@Config(application = HiltTestApplication::class, sdk = [34], qualifiers = "w411dp-h4000dp") // tall: Ajustes is long and lazy lists only compose what is on screen
 class ShizukuUiIntegrationTest : IntegrationTest() {
     @get:Rule(order = 1) val compose = createAndroidComposeRule<HiltTestActivity>()
     @Inject lateinit var shell: FakeShell

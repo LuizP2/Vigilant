@@ -41,6 +41,20 @@ object ShellCommands {
         return if (sdk >= 29) "cmd power set-mode $v" else "settings put global low_power $v"
     }
 
+    const val GET_PRIVATE_DNS_MODE = "settings get global private_dns_mode"
+    const val GET_PRIVATE_DNS_HOST = "settings get global private_dns_specifier"
+
+    /** The host goes first, so the mode never points at a missing or stale host. */
+    fun setPrivateDns(dns: com.vigilant.core.model.PrivateDns): List<String> = when (dns.mode) {
+        com.vigilant.core.model.PrivateDnsMode.OFF -> listOf("settings put global private_dns_mode off")
+        com.vigilant.core.model.PrivateDnsMode.AUTOMATIC -> listOf("settings put global private_dns_mode opportunistic")
+        com.vigilant.core.model.PrivateDnsMode.HOSTNAME -> {
+            val host = dns.hostname.orEmpty()
+            require(com.vigilant.core.model.AdBlockDns.isValidHostname(host)) { "Host de DNS inválido: $host" }
+            listOf("settings put global private_dns_specifier $host", "settings put global private_dns_mode hostname")
+        }
+    }
+
     private fun pkg(name: String): String {
         require(PACKAGE.matches(name)) { "Nome de pacote inválido: $name" }
         return name
