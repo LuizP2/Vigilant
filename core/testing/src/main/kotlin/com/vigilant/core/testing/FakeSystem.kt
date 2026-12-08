@@ -131,7 +131,20 @@ class FakeShell @Inject constructor() : com.vigilant.core.system.privileged.Shel
     val commands = mutableListOf<String>()
     private val responses = mutableMapOf<String, String>()
 
+    /** `settings get/put global` on the fake phone (a canned response, if any, wins). */
+    val globalSettings = mutableMapOf<String, String>()
+
     fun respond(command: String, output: String) { responses[command] = output }
+
+    private fun settingsOutput(command: String): String? {
+        val parts = command.split(' ')
+        if (parts.size < 4 || parts[0] != "settings" || parts[2] != "global") return null
+        return when (parts[1]) {
+            "get" -> globalSettings[parts[3]] ?: "null"
+            "put" -> { if (parts.size >= 5) globalSettings[parts[3]] = parts.drop(4).joinToString(" "); "" }
+            else -> null
+        }
+    }
 
     override fun status() = state
     override val statusChanges = kotlinx.coroutines.flow.MutableStateFlow(state)
@@ -140,7 +153,8 @@ class FakeShell @Inject constructor() : com.vigilant.core.system.privileged.Shel
         check(state == PrivilegeStatus.GRANTED) { "shell used without permission: $command" }
         commands += command
         if (!failing) effects[command]?.invoke()
-        return if (failing) com.vigilant.core.system.privileged.ShellResult(1, "Error") else com.vigilant.core.system.privileged.ShellResult(0, responses[command].orEmpty())
+        if (failing) return com.vigilant.core.system.privileged.ShellResult(1, "Error")
+        return com.vigilant.core.system.privileged.ShellResult(0, responses[command] ?: settingsOutput(command).orEmpty())
     }
 }
 

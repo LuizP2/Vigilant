@@ -55,4 +55,14 @@ class DumpsysParserTest {
         assertThat(DumpsysParser.cachedAppsFreezer("disabled\n")).isFalse()
         assertThat(DumpsysParser.cachedAppsFreezer("device_default")).isNull()
     }
+
+    @Test fun privateDnsFromTheTwoGlobalSettings() {
+        assertThat(DumpsysParser.privateDns("hostname\n", "dns.adguard-dns.com\n")).isEqualTo(com.vigilant.core.model.PrivateDns.hostname("dns.adguard-dns.com"))
+        assertThat(DumpsysParser.privateDns("off", "dns.adguard-dns.com")).isEqualTo(com.vigilant.core.model.PrivateDns.Off)
+        assertThat(DumpsysParser.privateDns("opportunistic", "null")).isEqualTo(com.vigilant.core.model.PrivateDns.Automatic)
+        // Never set: Android's default is automatic.
+        assertThat(DumpsysParser.privateDns("null", "null")).isEqualTo(com.vigilant.core.model.PrivateDns.Automatic)
+        // Hostname mode without a host behaves as automatic too.
+        assertThat(DumpsysParser.privateDns("hostname", "null")).isEqualTo(com.vigilant.core.model.PrivateDns.Automatic)
+    }
 }
