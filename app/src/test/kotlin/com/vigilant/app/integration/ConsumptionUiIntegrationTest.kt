@@ -42,6 +42,7 @@ class ConsumptionUiIntegrationTest : IntegrationTest() {
     @Inject lateinit var sensors: FakeDeviceMetricsSource
     @Inject lateinit var collect: CollectConsumptionUseCase
     @Inject lateinit var metrics: MetricsRepository
+    @Inject lateinit var self: com.vigilant.core.testing.FakeSelfUsageSource
 
     private fun waitUntil(condition: () -> Boolean) = compose.waitUntil(15_000) {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(250))
@@ -116,6 +117,18 @@ class ConsumptionUiIntegrationTest : IntegrationTest() {
         compose.setContent { VigilantTheme { ConsumptionRoute(onBack = {}, onOpenDetails = {}) } }
         waitForText("Máx 46 °C")
         waitForText("Agora 39 °C")
+    }
+
+    @Test fun showsWhatVigilantItselfCosts() {
+        self.cpuTimeMs = 0
+        runBlocking { metrics.record(metrics.sampleOnce()) }
+        clock.advanceMinutes(1)
+        self.cpuTimeMs = 20_000 // 20 s in one minute: heavy
+        runBlocking { metrics.record(metrics.sampleOnce()) }
+
+        compose.setContent { VigilantTheme { ConsumptionRoute(onBack = {}, onOpenDetails = {}) } }
+        waitForText("O próprio Vigilant")
+        waitForText("Pesado")
     }
 
     @Test fun processesScreenOpensTheRankings() {

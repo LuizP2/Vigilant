@@ -95,4 +95,19 @@ class MigrationTest {
             }
         }
     }
+
+    @Test fun migrate7To8KeepsTheHistoryAndAddsVigilantsOwnReadings() {
+        helper.createDatabase(DB, 7).use { db ->
+            db.execSQL("INSERT INTO metric_sample (timestamp, cpu_percent, memory_used, temperature_c, battery_percent) VALUES (1000, 20.0, 0.5, 36.0, 80)")
+        }
+        helper.runMigrationsAndValidate(DB, 8, true, Migrations.MIGRATION_7_8).use { db ->
+            db.query("SELECT timestamp, self_cpu_ms, self_rss_bytes FROM metric_sample").use { c ->
+                c.moveToFirst()
+                assertThat(c.getLong(0)).isEqualTo(1000L)
+                // Old rows have no self reading.
+                assertThat(c.isNull(1)).isTrue()
+                assertThat(c.isNull(2)).isTrue()
+            }
+        }
+    }
 }

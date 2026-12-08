@@ -158,8 +158,20 @@ class FakeShell @Inject constructor() : com.vigilant.core.system.privileged.Shel
     }
 }
 
+/** Vigilant's own process: the test sets CPU time and memory; Shizuku commands are the real count. */
 @Singleton
-class FakeDeviceMetricsSource @Inject constructor(private val device: FakeDevice, private val clock: TestClock) : DeviceMetricsSource {
+class FakeSelfUsageSource @Inject constructor(private val shell: com.vigilant.core.system.self.ShellStats) : com.vigilant.core.system.self.SelfUsageSource {
+    var cpuTimeMs = 0L
+    var rssBytes = 80L * FakeDevice.MB
+    override fun read() = com.vigilant.core.model.SelfUsage(cpuTimeMs, rssBytes, shell.count, shell.totalMs)
+}
+
+@Singleton
+class FakeDeviceMetricsSource @Inject constructor(
+    private val device: FakeDevice,
+    private val clock: TestClock,
+    private val self: FakeSelfUsageSource,
+) : DeviceMetricsSource {
     var cpuPercent: Float? = 25f
     var temperatureC: Float? = 36f
     override suspend fun read() = DeviceSnapshot(
@@ -169,6 +181,7 @@ class FakeDeviceMetricsSource @Inject constructor(private val device: FakeDevice
         battery = BatteryState(80, false, 30f),
         thermal = ThermalState(temperatureC, ThermalStatus.fromCelsius(temperatureC)),
         storage = StorageUsage(128 * FakeDevice.GB, 64 * FakeDevice.GB),
+        self = self.read(),
     )
 }
 
