@@ -271,7 +271,7 @@ private fun ConsumptionEntry(onClick: () -> Unit, modifier: Modifier = Modifier)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text("Temperatura e consumo dos apps", style = MaterialTheme.typography.titleSmall, color = c.text)
-                Text("Gráfico do dia e quem mais esquenta, gasta CPU e RAM", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                Text("Gráfico do dia, quem mais esquenta, gasta CPU e RAM, e o peso do próprio Vigilant", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
             }
             Icon(VigilantIcons.Chevron, contentDescription = null, tint = c.textSecondary, modifier = Modifier.size(18.dp))
         }

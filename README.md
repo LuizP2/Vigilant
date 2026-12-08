@@ -48,6 +48,11 @@ e mínima) e três rankings, das últimas 24 h ou dos últimos 7 dias, em ordem 
 Marque os apps que quer e toque em Restringir. Com o Shizuku, o próprio Android bloqueia o segundo plano deles; sem ele,
 o Vigilant os encerra quando estiverem rodando em segundo plano. O cadeado libera de novo.
 
+No topo da mesma tela fica o consumo do próprio Vigilant: quanto do processador ele usou na última hora, quanta RAM
+ocupa (agora e no pico), quantos comandos mandou ao Shizuku e uma nota de Leve, Moderado ou Pesado. Embaixo aparecem dicas
+sobre as configurações que mais pesam, como o FPS no monitor flutuante, o perfil Desempenho e os modos automáticos por app.
+A bateria gasta por app continua em Configurações › Bateria, porque o Android não deixa um app ler esse número.
+
 O Vigilant anota a temperatura e lê o consumo dos apps a cada 30 min, pelo agendador do Android. É só uma leitura por vez,
 o que não pesa no celular. Os rankings precisam do Shizuku, porque sem ele o Android não informa o uso de CPU e RAM de cada app.
 

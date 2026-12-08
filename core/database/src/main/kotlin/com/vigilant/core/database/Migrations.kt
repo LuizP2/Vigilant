@@ -11,6 +11,12 @@ object Migrations {
         }
     }
 
+    val MIGRATION_7_8 = object : Migration(7, 8) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            MIGRATION_7_8_SQL.forEach(db::execSQL)
+        }
+    }
+
     val MIGRATION_6_7 = object : Migration(6, 7) {
         override fun migrate(db: SupportSQLiteDatabase) {
             MIGRATION_6_7_SQL.forEach(db::execSQL)
@@ -77,3 +83,6 @@ internal val MIGRATION_6_7_SQL = listOf(
     "CREATE TABLE IF NOT EXISTS `app_usage_stat` (`package_name` TEXT NOT NULL, `hour` INTEGER NOT NULL, `label` TEXT NOT NULL, `minutes` REAL NOT NULL, `cpu` REAL NOT NULL, `heat` REAL NOT NULL, `memory` REAL NOT NULL, `memory_minutes` REAL NOT NULL, PRIMARY KEY(`package_name`, `hour`))",
     "CREATE INDEX IF NOT EXISTS `index_app_usage_stat_hour` ON `app_usage_stat` (`hour`)",
 )
+
+internal val MIGRATION_7_8_SQL = listOf("self_cpu_ms", "self_rss_bytes", "self_shell_count", "self_shell_ms")
+    .map { "ALTER TABLE `metric_sample` ADD COLUMN `$it` INTEGER" }

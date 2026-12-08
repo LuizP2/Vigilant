@@ -57,4 +57,9 @@ data class MetricSampleEntity(
     @ColumnInfo(name = "memory_used") val memoryUsedFraction: Float,
     @ColumnInfo(name = "temperature_c") val temperatureC: Float?,
     @ColumnInfo(name = "battery_percent") val batteryPercent: Int,
+    /** Vigilant's own process (cumulative since it started); null on rows from before v8. */
+    @ColumnInfo(name = "self_cpu_ms") val selfCpuMs: Long? = null,
+    @ColumnInfo(name = "self_rss_bytes") val selfRssBytes: Long? = null,
+    @ColumnInfo(name = "self_shell_count") val selfShellCount: Long? = null,
+    @ColumnInfo(name = "self_shell_ms") val selfShellMs: Long? = null,
 )

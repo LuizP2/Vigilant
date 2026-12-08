@@ -13,7 +13,10 @@ import javax.inject.Singleton
  * shell is not authorised, a command is rejected or it exits non-zero: callers always fall back.
  */
 @Singleton
-class ShellPrivilegedController @Inject constructor(private val shell: ShellExecutor) : PrivilegedController {
+class ShellPrivilegedController @Inject constructor(
+    private val shell: ShellExecutor,
+    private val stats: com.vigilant.core.system.self.ShellStats,
+) : PrivilegedController {
     override fun status(): PrivilegeStatus = shell.status()
     override val statusChanges: Flow<PrivilegeStatus> get() = shell.statusChanges
     override fun requestAccess() = shell.requestPermission()
@@ -71,9 +74,19 @@ class ShellPrivilegedController @Inject constructor(private val shell: ShellExec
     private suspend fun ok(build: () -> String): Boolean {
         if (!granted()) return false
         val command = runCatching(build).getOrNull() ?: return false
-        return runCatching { shell.exec(command).ok }.getOrDefault(false)
+        return runCatching { timed(command).ok }.getOrDefault(false)
     }
 
     private suspend fun output(command: String): String? =
-        runCatching { shell.exec(command) }.getOrNull()?.takeIf { it.ok }?.output
+        runCatching { timed(command) }.getOrNull()?.takeIf { it.ok }?.output
+
+    /** Every command is counted: the Shizuku work Vigilant causes shows up in its own usage. */
+    private suspend fun timed(command: String): ShellResult {
+        val start = System.nanoTime()
+        try {
+            return shell.exec(command)
+        } finally {
+            stats.record((System.nanoTime() - start) / 1_000_000)
+        }
+    }
 }

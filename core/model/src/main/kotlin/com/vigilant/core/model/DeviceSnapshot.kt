@@ -8,6 +8,8 @@ data class DeviceSnapshot(
     val battery: BatteryState,
     val thermal: ThermalState,
     val storage: StorageUsage,
+    /** Vigilant's own process; null where it could not be read. */
+    val self: SelfUsage? = null,
 ) {
     companion object {
         val Empty = DeviceSnapshot(
@@ -78,4 +80,5 @@ data class MetricSample(
     val memoryUsedFraction: Float,
     val temperatureC: Float?,
     val batteryPercent: Int,
+    val self: SelfUsage? = null,
 )

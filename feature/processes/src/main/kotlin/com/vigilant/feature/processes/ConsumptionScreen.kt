@@ -68,6 +68,7 @@ fun ConsumptionRoute(onBack: () -> Unit, onOpenDetails: (String) -> Unit, viewMo
     val state by viewModel.state.collectAsStateWithLifecycle()
     val temperature by viewModel.temperature.collectAsStateWithLifecycle()
     val heatTotal by viewModel.heatTotal.collectAsStateWithLifecycle()
+    val vigilant by viewModel.vigilant.collectAsStateWithLifecycle()
     val items = viewModel.ranking.collectAsLazyPagingItems()
     LifecycleResumeEffect(Unit) {
         viewModel.refreshPrivilege()
@@ -92,6 +93,7 @@ fun ConsumptionRoute(onBack: () -> Unit, onOpenDetails: (String) -> Unit, viewMo
         onOpenDetails = onOpenDetails,
         onRestrict = viewModel::restrictSelected,
         onClearSelection = viewModel::clearSelection,
+        vigilant = vigilant,
     )
 }
 
@@ -109,6 +111,7 @@ fun ConsumptionScreen(
     onOpenDetails: (String) -> Unit,
     onRestrict: () -> Unit,
     onClearSelection: () -> Unit,
+    vigilant: com.vigilant.core.domain.VigilantReport? = null,
 ) {
     val c = Vigilant.colors
     Column(Modifier.fillMaxSize()) {
@@ -121,6 +124,7 @@ fun ConsumptionScreen(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                item(key = "vigilant") { VigilantSelfCard(vigilant) }
                 item(key = "temperature") { TemperatureCard(temperature) }
                 item(key = "ranking-header") { RankingHeader(state, onMetric, onWindow) }
                 if (!state.privileged) {
@@ -185,6 +189,57 @@ fun ConsumptionScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun VigilantSelfCard(report: com.vigilant.core.domain.VigilantReport?) {
+    val c = Vigilant.colors
+    val hour = report?.lastHour
+    val usage = hour ?: report?.lastDay
+    VigilantCard {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("O próprio Vigilant", style = MaterialTheme.typography.bodyLarge, color = c.text, modifier = Modifier.weight(1f))
+            usage?.let {
+                when (it.weight) {
+                    com.vigilant.core.model.VigilantWeight.LIGHT -> Badge("Leve", c.accent, c.successSurface)
+                    com.vigilant.core.model.VigilantWeight.MODERATE -> Badge("Moderado", c.warning, c.warningSurface)
+                    com.vigilant.core.model.VigilantWeight.HEAVY -> Badge("Pesado", c.danger, c.dangerSurface)
+                }
+            }
+        }
+        if (usage == null) {
+            Text(
+                "Medindo… o consumo aparece depois de duas leituras (1 min com o monitor ligado, ou até 30 min sem ele).",
+                style = MaterialTheme.typography.bodySmall,
+                color = c.textSecondary,
+            )
+        } else {
+            val period = if (hour != null) "na última hora" else "nas últimas 24 h"
+            SelfLine("Processador", "${Format.percent(usage.cpuPercent)} do total $period · ${usage.cpuSecondsPerHour.toInt()} s por hora")
+            SelfLine("RAM", "${Format.bytes(usage.memoryNowBytes)} agora · pico de ${Format.bytes(usage.memoryPeakBytes)}")
+            SelfLine(
+                "Shizuku",
+                if (usage.shellCommands == 0L) "nenhum comando $period"
+                else Format.plural(usage.shellCommands.toInt(), "comando", "comandos") + " $period · " + "%.1f s".format(usage.shellSeconds).replace('.', ','),
+            )
+        }
+        report?.tips?.forEach { tip ->
+            Text("Dica: $tip", style = MaterialTheme.typography.bodySmall, color = c.warning)
+        }
+        Text(
+            "A bateria gasta por app fica em Configurações › Bateria › Uso da bateria.",
+            style = MaterialTheme.typography.labelSmall,
+            color = c.textSecondary,
+        )
+    }
+}
+
+@Composable
+private fun SelfLine(label: String, value: String) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = Vigilant.colors.textSecondary, modifier = Modifier.width(84.dp))
+        Text(value, style = MaterialTheme.typography.labelMedium, color = Vigilant.colors.text, modifier = Modifier.weight(1f))
     }
 }
 

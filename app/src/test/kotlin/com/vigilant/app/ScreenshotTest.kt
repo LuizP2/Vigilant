@@ -200,6 +200,16 @@ class ScreenshotTest {
             items = items,
             onBack = {}, onMetric = {}, onWindow = {}, onToggle = {}, onFree = {}, onOpenDetails = {},
             onRestrict = {}, onClearSelection = {},
+            vigilant = com.vigilant.core.domain.VigilantReport(
+                lastHour = com.vigilant.core.model.VigilantUsage(
+                    cpuSeconds = 22f, cpuPercent = 0.08f, cpuSecondsPerHour = 22f,
+                    memoryNowBytes = 96L shl 20, memoryPeakBytes = 131L shl 20,
+                    shellCommands = 4, shellSeconds = 0.6f, windowMs = 3_600_000L,
+                    weight = com.vigilant.core.model.VigilantWeight.LIGHT,
+                ),
+                lastDay = null,
+                tips = listOf("Modos automáticos por app: o Vigilant confere o app aberto a cada 2 s com a tela ligada."),
+            ),
         )
     }
 

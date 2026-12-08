@@ -90,13 +90,22 @@ internal class DefaultMetricsRepository @Inject constructor(
                 memoryUsedFraction = snapshot.memory.usedFraction,
                 temperatureC = snapshot.thermal.cpuTemperatureC,
                 batteryPercent = snapshot.battery.levelPercent,
+                selfCpuMs = snapshot.self?.cpuTimeMs,
+                selfRssBytes = snapshot.self?.rssBytes,
+                selfShellCount = snapshot.self?.shellCommands,
+                selfShellMs = snapshot.self?.shellTimeMs,
             ),
         )
     }
 
     override fun history(sinceMs: Long): Flow<List<MetricSample>> =
         dao.since(sinceMs, HISTORY_LIMIT).map { rows ->
-            rows.map { MetricSample(it.timestamp, it.cpuPercent, it.memoryUsedFraction, it.temperatureC, it.batteryPercent) }
+            rows.map { r ->
+                val cpu = r.selfCpuMs
+                val rss = r.selfRssBytes
+                val self = if (cpu != null && rss != null) com.vigilant.core.model.SelfUsage(cpu, rss, r.selfShellCount ?: 0, r.selfShellMs ?: 0) else null
+                MetricSample(r.timestamp, r.cpuPercent, r.memoryUsedFraction, r.temperatureC, r.batteryPercent, self)
+            }
         }
 
     override suspend fun prune(olderThanMs: Long): Int = dao.deleteOlderThan(clock.nowMs() - olderThanMs)

@@ -35,6 +35,7 @@ internal class AndroidDeviceMetricsSource @Inject constructor(
     @ApplicationContext private val context: Context,
     @IoDispatcher private val io: CoroutineDispatcher,
     private val clock: Clock,
+    private val self: com.vigilant.core.system.self.SelfUsageSource,
 ) : DeviceMetricsSource {
 
     private val activityManager = context.getSystemService(ActivityManager::class.java)
@@ -60,6 +61,7 @@ internal class AndroidDeviceMetricsSource @Inject constructor(
                     status = ThermalStatus.fromCelsius(cpuTemp ?: battery.temperatureC),
                 ),
                 storage = readStorage(),
+                self = runCatching { self.read() }.getOrNull(),
             )
         }
     }

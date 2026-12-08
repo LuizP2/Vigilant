@@ -46,7 +46,12 @@ class ConsumptionViewModel @Inject constructor(
     private val restrict: RestrictAppsUseCase,
     private val settings: SettingsRepository,
     private val clock: Clock,
+    vigilantUsage: com.vigilant.core.domain.VigilantUsageUseCase,
 ) : ViewModel() {
+    /** Vigilant's own cost: CPU, RAM, Shizuku commands, and the settings that weigh the most. */
+    val vigilant: StateFlow<com.vigilant.core.domain.VigilantReport?> = vigilantUsage.report()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     private val _state = MutableStateFlow(ConsumptionUiState())
     val state: StateFlow<ConsumptionUiState> = _state.asStateFlow()
 
